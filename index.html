@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Guest &amp; Floor Counter</title>
+  <style>
+    /* High-contrast dark mode design system (100% self-contained, zero external CDNs) */
+    :root {
+      --bg-page: #090d16;
+      --bg-card: #111827;
+      --bg-subtle: #1e293b;
+      --bg-input: #0b1120;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --indigo: #818cf8;
+      --indigo-solid: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.18);
+      --indigo-border: rgba(99, 102, 241, 0.4);
+      --sky: #38bdf8;
+      --sky-soft: rgba(14, 165, 233, 0.16);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-md);
+      background: var(--indigo-solid);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button:hover {
+      border-color: var(--indigo);
+    }
+
+    .btn-primary {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border-color: var(--indigo-border);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 118px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      resize: vertical;
+    }
+
+    textarea:focus, select:focus {
+      outline: 2px solid var(--indigo);
+      outline-offset: 1px;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .status-banner.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    /* 3 Column Selectors */
+    .selectors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Top 3 Summary Cards */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 8px;
+    }
+
+    .metric-sub {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .c-indigo { color: var(--indigo); }
+    .c-sky { color: var(--sky); }
+    .c-rose { color: var(--rose); }
+    .c-amber { color: var(--amber); }
+    .c-emerald { color: var(--emerald); }
+
+    /* Floor Breakdown Cards (4F, 6F, 7F, 8F - Floor Name & People Count ONLY) */
+    .floors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 14px;
+    }
+
+    .floor-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .floor-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .floor-total {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--indigo);
+    }
+
+    .floor-total span {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Filter Tabs & 4-Column Table */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: var(--indigo-solid);
+      color: #ffffff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 460px;
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-sky { background: var(--sky-soft); color: var(--sky); }
+    .pill-rose { background: var(--rose-soft); color: var(--rose); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .pill-muted { background: var(--bg-subtle); color: var(--text-muted); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">4–8F</div>
+        <div>
+          <h1>Hotel Front Desk Quick Counter</h1>
+          <p>Stay Guests • Nap (仮眠) • Sauna / Shower (利用区分) • 4F / 6F / 7F / 8F</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Step 1: Paste Excel Area -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">1. Paste Excel Data (Ctrl+C → Ctrl+V)</h2>
+          <p class="section-sub">Copy cells directly from Excel (with or without headers). Runs 100% offline in your browser.</p>
+        </div>
+        <div class="btn-group">
+          <button id="sampleBtn" type="button" class="btn-primary">Load Sample Data</button>
+          <button id="clearBtn" type="button">Clear</button>
+        </div>
+      </div>
+
+      <textarea id="pasteInput" placeholder="Paste Excel cells here... (e.g., ユニットナンバー / 性別 / 利用区分)"></textarea>
+      <div id="statusBanner" class="status-banner hidden"></div>
+    </section>
+
+    <!-- Step 2: 3 Scanned Column Selectors -->
+    <section id="selectorSection" class="card hidden">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">2. Scanned Columns</h2>
+          <p id="headerModeNote" class="section-sub">Auto-detected from pasted data. Change below if needed.</p>
+        </div>
+      </div>
+
+      <div class="selectors-grid">
+        <div class="field">
+          <label for="unitColSelect">Unit Number (ユニットナンバー)</label>
+          <select id="unitColSelect"></select>
+        </div>
+        <div class="field">
+          <label for="genderColSelect">Male / Female (性別)</label>
+          <select id="genderColSelect"></select>
+        </div>
+        <div class="field">
+          <label for="saunaColSelect">Service Category / 利用区分 (Stay / Nap / Sauna / Shower)</label>
+          <select id="saunaColSelect"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Live Results -->
+    <section id="resultsSection" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+
+      <!-- Top Summary Cards: Stay Guests, Stay Male/Female, Nap Guests, Sauna/Shower -->
+      <div id="overallCards" class="metrics-grid"></div>
+
+      <!-- Floor Breakdown Cards (4F, 6F, 7F, 8F - Stay Guests Only: Floor Name & People Count ONLY) -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Stay Guests Floor Breakdown (4F / 6F / 7F / 8F)</h2>
+            <p class="section-sub">Overnight Stay guests only (excludes Nap &amp; Sauna/Shower) • 4xx → 4F • 6xx → 6F • 7xx → 7F • 8xx → 8F</p>
+          </div>
+          <button id="copyReportBtn" type="button" class="btn-primary">Copy Summary</button>
+        </div>
+        <div id="floorCards" class="floors-grid"></div>
+      </div>
+
+      <!-- 5-Column Verification Table -->
+      <div class="card">
+        <div class="table-toolbar">
+          <div id="filterTabs" class="tabs"></div>
+          <span id="rowCountLabel" class="section-sub"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Floor</th>
+                <th>Unit Number</th>
+                <th>Gender</th>
+                <th>利用区分 (Raw)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * Hotel Guest & Floor Counter (Zero-Dependency Single-File Edition)
+     * - Properly parses Excel TSV/CSV including quoted multi-line cells.
+     * - Normalizes full-width characters (０-９, Ａ-Ｚ) to half-width.
+     * - Separates Stay Guests, Nap Guests (仮眠/デイユース/ナップ), and Sauna/Shower Guests via 利用区分.
+     * - Floor Breakdown (4F, 6F, 7F, 8F) counts ONLY Stay guests and displays strictly floor name + people count.
+     */
+
+    let headers = [];
+    let rows = [];
+    let activeFilter = 'ALL';
+    let summaryReportText = '';
+
+    // DOM Elements
+    const pasteInput = document.getElementById('pasteInput');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const statusBanner = document.getElementById('statusBanner');
+    const selectorSection = document.getElementById('selectorSection');
+    const headerModeNote = document.getElementById('headerModeNote');
+    const resultsSection = document.getElementById('resultsSection');
+
+    const unitColSelect = document.getElementById('unitColSelect');
+    const genderColSelect = document.getElementById('genderColSelect');
+    const saunaColSelect = document.getElementById('saunaColSelect');
+
+    const overallCards = document.getElementById('overallCards');
+    const floorCards = document.getElementById('floorCards');
+    const filterTabs = document.getElementById('filterTabs');
+    const tableBody = document.getElementById('tableBody');
+    const rowCountLabel = document.getElementById('rowCountLabel');
+    const copyReportBtn = document.getElementById('copyReportBtn');
+
+    // Realistic Sample Data (includes Stay, Nap/仮眠, Sauna, and Shower in 利用区分)
+    const SAMPLE_DATA = [
+      "ユニットナンバー\t性別\t利用区分",
+      "401\t男性\tサウナ利用",
+      "405\t女性\t宿泊",
+      "412\t男\tシャワー利用",
+      "418\t男性\t仮眠",
+      "601\t女性\tサウナ・シャワー",
+      "604\t男性\t宿泊",
+      "615\t女\t仮眠利用",
+      "618\tMale\tShower",
+      "702\tFemale\t宿泊",
+      "708\t男性\tサウナ利用",
+      "714\t女性\tデイユース",
+      "720\t男性\t宿泊",
+      "801\t女性\tサウナ・シャワー",
+      "803\t男性\t宿泊",
+      "809\t女性\t宿泊",
+      "816\tM\tSauna",
+      "822\tF\tNap"
+    ].join("\n");
+
+    // Event Listeners
+    pasteInput.addEventListener('input', () => processInput(pasteInput.value));
+
+    sampleBtn.addEventListener('click', () => {
+      pasteInput.value = SAMPLE_DATA;
+      processInput(SAMPLE_DATA);
+      showStatus('Sample data loaded (16 guests).', false);
+    });
+
+    clearBtn.addEventListener('click', () => {
+      pasteInput.value = '';
+      headers = [];
+      rows = [];
+      activeFilter = 'ALL';
+      selectorSection.classList.add('hidden');
+      resultsSection.classList.add('hidden');
+      statusBanner.classList.add('hidden');
+      pasteInput.focus();
+    });
+
+    unitColSelect.addEventListener('change', render);
+    genderColSelect.addEventListener('change', render);
+    saunaColSelect.addEventListener('change', render);
+
+    copyReportBtn.addEventListener('click', () => {
+      if (!summaryReportText) return;
+      const helper = document.createElement('textarea');
+      helper.value = summaryReportText;
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showStatus('Copied summary text to clipboard!', false);
+      } catch (err) {
+        showStatus('Could not copy automatically. Please copy manually.', true);
+      }
+      document.body.removeChild(helper);
+    });
+
+    function showStatus(msg, isWarn) {
+      statusBanner.textContent = msg;
+      statusBanner.classList.toggle('warn', Boolean(isWarn));
+      statusBanner.classList.remove('hidden');
+    }
+
+    /**
+     * Normalize full-width digits (０-９) and full-width ASCII letters (Ａ-Ｚ, ａ-ｚ) to half-width
+     */
+    function normalizeFullWidth(str) {
+      return String(str || '').replace(/[０-９Ａ-Ｚａ-ｚ]/g, ch =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
+      );
+    }
+
+    /**
+     * Robust TSV/CSV parser that handles quoted multi-line cells from Excel copy-paste
+     */
+    function parseDelimitedText(text, delimiter) {
+      const matrix = [];
+      let row = [];
+      let cell = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          row.push(cell.trim());
+          cell = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(cell.trim());
+          if (row.some(v => v !== '')) matrix.push(row);
+          row = [];
+          cell = '';
+        } else {
+          cell += ch;
+        }
+      }
+
+      if (cell !== '' || row.length > 0) {
+        row.push(cell.trim());
+        if (row.some(v => v !== '')) matrix.push(row);
+      }
+      return matrix;
+    }
+
+    /**
+     * Detects whether the first pasted row is a header row or guest data
+     */
+    function isLikelyHeaderRow(firstRow) {
+      const headerKeywords = [
+        'ユニット', '部屋', 'ルーム', 'unit', 'room',
+        '性別', '男女', 'gender', 'sex',
+        '利用区分', '利用', '区分', 'サウナ', 'シャワー', '仮眠', 'sauna', 'shower', 'nap'
+      ];
+      return firstRow.some(cell => {
+        const low = normalizeFullWidth(cell).trim().toLowerCase();
+        if (!low) return false;
+        return headerKeywords.some(kw => low.includes(kw));
+      });
+    }
+
+    function processInput(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) {
+        selectorSection.classList.add('hidden');
+        resultsSection.classList.add('hidden');
+        statusBanner.classList.add('hidden');
+        return;
+      }
+
+      // Detect delimiter from first line (Tab from Excel copy-paste, or Comma)
+      const firstLine = trimmed.split(/\r?\n/)[0];
+      const tabCount = (firstLine.match(/\t/g) || []).length;
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const delimiter = tabCount > 0 ? '\t' : (commaCount > 0 ? ',' : '\t');
+
+      const matrix = parseDelimitedText(trimmed, delimiter);
+      if (matrix.length === 0) {
+        selectorSection.classList.add('hidden');
+        resultsSection.classList.add('hidden');
+        return;
+      }
+
+      const hasHeader = isLikelyHeaderRow(matrix[0]);
+      const dataMatrix = hasHeader ? matrix.slice(1) : matrix;
+
+      if (dataMatrix.length === 0) {
+        showStatus('Header row detected. Please paste at least one guest row below it.', true);
+        selectorSection.classList.add('hidden');
+        resultsSection.classList.add('hidden');
+        return;
+      }
+
+      const maxCols = Math.max(...matrix.map(r => r.length));
+      const seenHeaders = {};
+      headers = Array.from({ length: maxCols }, (_, i) => {
+        const rawLabel = hasHeader && matrix[0][i] ? matrix[0][i] : `Column ${i + 1}`;
+        if (seenHeaders[rawLabel]) {
+          seenHeaders[rawLabel]++;
+          return `${rawLabel} (${seenHeaders[rawLabel]})`;
+        }
+        seenHeaders[rawLabel] = 1;
+        return rawLabel;
+      });
+
+      rows = dataMatrix.map(cells => {
+        const obj = {};
+        headers.forEach((h, i) => {
+          obj[h] = cells[i] !== undefined ? cells[i] : '';
+        });
+        return obj;
+      });
+
+      headerModeNote.textContent = hasHeader
+        ? `Scanned ${rows.length} guest rows (header row detected).`
+        : `Scanned ${rows.length} guest rows (no header row detected).`;
+
+      autoDetectColumns();
+      activeFilter = 'ALL';
+      showStatus(`Successfully scanned ${rows.length} guest rows.`, false);
+      selectorSection.classList.remove('hidden');
+      resultsSection.classList.remove('hidden');
+      render();
+    }
+
+    /**
+     * Auto-detects Unit Number, Gender, and Sauna/Shower (利用区分) columns
+     */
+    function autoDetectColumns() {
+      unitColSelect.innerHTML = '';
+      genderColSelect.innerHTML = '<option value="">-- None --</option>';
+      saunaColSelect.innerHTML = '<option value="">-- None --</option>';
+
+      let unitIdx = -1;
+      let genderIdx = -1;
+      let saunaIdx = -1;
+
+      // Pass 1: Match Unit Number header in strict priority order
+      const unitHeaderMatchers = [
+        (normLow) => normLow.includes('ユニットナンバー') || normLow.includes('unit number') || normLow.includes('unit_number'),
+        (normLow) => normLow.includes('ユニット') || normLow.includes('unit'),
+        (normLow) => normLow.includes('部屋') || normLow.includes('room')
+      ];
+
+      for (const matcher of unitHeaderMatchers) {
+        if (unitIdx !== -1) break;
+        headers.forEach((h, idx) => {
+          const normLow = normalizeFullWidth(h).toLowerCase();
+          if (unitIdx === -1 && matcher(normLow)) {
+            unitIdx = idx;
+          }
+        });
+      }
+
+      // Pass 1B: Match Gender and Sauna/Shower (利用区分) headers
+      headers.forEach((h, idx) => {
+        const normLow = normalizeFullWidth(h).toLowerCase();
+        if (
+          genderIdx === -1 &&
+          (normLow.includes('性別') || normLow.includes('男女') || normLow.includes('gender') || normLow === 'sex')
+        ) {
+          genderIdx = idx;
+        }
+        if (
+          saunaIdx === -1 &&
+          (
+            normLow.includes('利用区分') ||
+            normLow.includes('サウナ') ||
+            normLow.includes('シャワー') ||
+            normLow.includes('仮眠') ||
+            normLow.includes('区分') ||
+            normLow.includes('sauna') ||
+            normLow.includes('shower') ||
+            normLow.includes('nap')
+          )
+        ) {
+          saunaIdx = idx;
+        }
+      });
+
+      // Pass 2: Fallback inspection of cell values when headers are absent or unrecognized
+      const sampleRows = rows.slice(0, 40);
+
+      if (unitIdx === -1) {
+        let bestScore = 0;
+        headers.forEach((h, idx) => {
+          const hNormLow = normalizeFullWidth(h).toLowerCase();
+          if (hNormLow.includes('id') || hNormLow.includes('予約') || hNormLow.includes('電話') || hNormLow.includes('tel')) {
+            return;
+          }
+
+          let score = 0;
+          sampleRows.forEach(r => {
+            const norm = normalizeFullWidth(r[h]).trim();
+            if (!norm) return;
+
+            // Ignore long 6+ digit IDs (e.g. 8456640), phone numbers, and dates
+            if (/^\d{6,}$/.test(norm) || /[\/\-:]\d{2,4}[\/\-:]/.test(norm)) {
+              score -= 4;
+              return;
+            }
+
+            // Reward 3-digit unit numbers starting with 4, 6, 7, 8 (e.g. 401, 615, A701, 4F-01, 4-01)
+            if (/^(?:[A-Za-z]{1,2}[\-\s]?)?[4678](?:F[\-\s]?)?[\-]?\d{2,3}[A-Za-z]?$/i.test(norm)) {
+              score += 3;
+            }
+          });
+
+          if (score > bestScore) {
+            bestScore = score;
+            unitIdx = idx;
+          }
+        });
+      }
+
+      if (genderIdx === -1) {
+        headers.forEach((h, idx) => {
+          const vals = sampleRows.map(r => normalizeFullWidth(r[h]).trim().toLowerCase());
+          if (genderIdx === -1 && vals.some(v => ['男性', '男', '女性', '女', 'male', 'female', 'm', 'f'].includes(v))) {
+            genderIdx = idx;
+          }
+        });
+      }
+
+      if (saunaIdx === -1) {
+        headers.forEach((h, idx) => {
+          const vals = sampleRows.map(r => normalizeFullWidth(r[h]).trim().toLowerCase());
+          if (
+            saunaIdx === -1 &&
+            vals.some(v =>
+              v.includes('サウナ') ||
+              v.includes('シャワー') ||
+              v.includes('仮眠') ||
+              v.includes('デイユース') ||
+              v.includes('sauna') ||
+              v.includes('shower') ||
+              v.includes('nap')
+            )
+          ) {
+            saunaIdx = idx;
+          }
+        });
+      }
+
+      if (unitIdx === -1) unitIdx = 0;
+
+      headers.forEach((h, idx) => {
+        unitColSelect.add(new Option(h, h, idx === unitIdx, idx === unitIdx));
+        genderColSelect.add(new Option(h, h, idx === genderIdx, idx === genderIdx));
+        saunaColSelect.add(new Option(h, h, idx === saunaIdx, idx === saunaIdx));
+      });
+    }
+
+    /**
+     * Floor Extraction Rule:
+     * Normalizes full-width characters (４, ６, ７, ８, Ａ-Ｚ) and extracts the first digit:
+     * - 401, ４０１, A401, 4F-01, 4-01 -> 4F (4th Floor)
+     * - 601, 615, B602, 6-05           -> 6F (6th Floor)
+     * - 702, A701, 7-10                -> 7F (7th Floor)
+     * - 801, 8F-03, 8-22               -> 8F (8th Floor)
+     */
+    function extractFloor(unitRaw) {
+      if (!unitRaw) return 'Other';
+      const normalized = normalizeFullWidth(unitRaw).trim();
+      if (!normalized) return 'Other';
+
+      const firstDigitMatch = normalized.match(/\d/);
+      if (firstDigitMatch) {
+        const d = firstDigitMatch[0];
+        if (d === '4') return '4F';
+        if (d === '6') return '6F';
+        if (d === '7') return '7F';
+        if (d === '8') return '8F';
+      }
+
+      return 'Other';
+    }
+
+    const FLOOR_LABELS = {
+      '4F': '4th Floor (4F)',
+      '6F': '6th Floor (6F)',
+      '7F': '7th Floor (7F)',
+      '8F': '8th Floor (8F)',
+      'Other': 'Other Floor'
+    };
+
+    function classifyGender(val) {
+      if (!val) return 'UNKNOWN';
+      const s = normalizeFullWidth(val).trim().toLowerCase();
+      if (s === '男性' || s === '男' || s === 'male' || s === 'm' || s.startsWith('男性') || s.includes('メンズ')) {
+        return 'MALE';
+      }
+      if (s === '女性' || s === '女' || s === 'female' || s === 'f' || s.startsWith('女性') || s.includes('レディース')) {
+        return 'FEMALE';
+      }
+      return 'UNKNOWN';
+    }
+
+    /**
+     * Classifies 利用区分 into:
+     * - NAP: 仮眠, 昼寝, ナップ, nap, デイユース, day use, 休憩
+     * - SAUNA_SHOWER: サウナ/sauna and/or シャワー/shower
+     * - STAY: Overnight stay guests (宿泊, ステイ, stay, -, なし, or any row not marked Nap/Sauna/Shower)
+     */
+    function classifyUsage(val) {
+      const s = normalizeFullWidth(val || '').trim().toLowerCase();
+
+      const isNap =
+        s.includes('仮眠') ||
+        s.includes('昼寝') ||
+        s.includes('ナップ') ||
+        s.includes('nap') ||
+        s.includes('デイユース') ||
+        s.includes('day use') ||
+        s.includes('dayuse') ||
+        s.includes('休憩');
+
+      const hasSauna = s.includes('サウナ') || s.includes('sauna');
+      const hasShower = s.includes('シャワー') || s.includes('shower');
+
+      if (isNap) {
+        return {
+          category: 'NAP',
+          hasSauna: false,
+          hasShower: false
+        };
+      }
+
+      if (hasSauna || hasShower) {
+        return {
+          category: 'SAUNA_SHOWER',
+          hasSauna,
+          hasShower
+        };
+      }
+
+      return {
+        category: 'STAY',
+        hasSauna: false,
+        hasShower: false
+      };
+    }
+
+    function render() {
+      const unitCol = unitColSelect.value;
+      const genderCol = genderColSelect.value;
+      const saunaCol = saunaColSelect.value;
+
+      let stayTotal = 0;
+      let stayMale = 0;
+      let stayFemale = 0;
+
+      let napTotal = 0;
+      let napMale = 0;
+      let napFemale = 0;
+
+      let saunaShowerTotal = 0;
+      let saunaCount = 0;
+      let showerCount = 0;
+
+      // Floor counts track ONLY Stay guests
+      const stayFloorTotals = {
+        '4F': 0,
+        '6F': 0,
+        '7F': 0,
+        '8F': 0,
+        'Other': 0
+      };
+
+      const processed = rows.map(r => {
+        const unitRaw = String(r[unitCol] || '').trim() || '-';
+        const floor = extractFloor(unitRaw);
+        const gender = genderCol ? classifyGender(r[genderCol]) : 'UNKNOWN';
+        const categoryRaw = saunaCol ? String(r[saunaCol] || '').trim() : '';
+        const usage = saunaCol
+          ? classifyUsage(categoryRaw)
+          : { category: 'STAY', hasSauna: false, hasShower: false };
+
+        if (usage.category === 'NAP') {
+          napTotal++;
+          if (gender === 'MALE') napMale++;
+          else if (gender === 'FEMALE') napFemale++;
+        } else if (usage.category === 'SAUNA_SHOWER') {
+          saunaShowerTotal++;
+          if (usage.hasSauna) saunaCount++;
+          if (usage.hasShower) showerCount++;
+        } else {
+          // Overnight Stay Guest
+          stayTotal++;
+          stayFloorTotals[floor] = (stayFloorTotals[floor] || 0) + 1;
+          if (gender === 'MALE') stayMale++;
+          else if (gender === 'FEMALE') stayFemale++;
+        }
+
+        return {
+          unit: unitRaw,
+          floor,
+          gender,
+          categoryRaw,
+          category: usage.category,
+          hasSauna: usage.hasSauna,
+          hasShower: usage.hasShower
+        };
+      });
+
+      // 1. Render Top 4 Summary Cards: Stay Guests, Stay Male/Female, Nap Guests, Sauna/Shower
+      overallCards.innerHTML = `
+        <div class="metric-card">
+          <div class="metric-label c-indigo">Stay Guests (宿泊)</div>
+          <div class="metric-value">${stayTotal}</div>
+          <div class="metric-sub">Overnight stay only (Total rows: ${rows.length})</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label c-sky">Stay Male / Female (宿泊男女)</div>
+          <div class="metric-value">
+            <span class="c-sky">${stayMale}</span>
+            <span style="color: var(--text-muted); font-size: 24px;"> / </span>
+            <span class="c-rose">${stayFemale}</span>
+          </div>
+          <div class="metric-sub">
+            <span class="c-sky">Male: ${stayMale}</span>
+            <span>•</span>
+            <span class="c-rose">Female: ${stayFemale}</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label c-emerald">Nap Guests (仮眠 / デイユース)</div>
+          <div class="metric-value c-emerald">${napTotal}</div>
+          <div class="metric-sub">
+            <span class="c-sky">Male: ${napMale}</span>
+            <span>•</span>
+            <span class="c-rose">Female: ${napFemale}</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label c-amber">Sauna / Shower (利用区分)</div>
+          <div class="metric-value c-amber">${saunaShowerTotal}</div>
+          <div class="metric-sub">
+            <span>Sauna: ${saunaCount}</span>
+            <span>•</span>
+            <span>Shower: ${showerCount}</span>
+          </div>
+        </div>
+      `;
+
+      // 2. Render Floor Breakdown Cards (4F, 6F, 7F, 8F - Stay Guests ONLY: Floor Name & People Count ONLY)
+      const floorKeys = ['4F', '6F', '7F', '8F'];
+      if (stayFloorTotals['Other'] > 0) {
+        floorKeys.push('Other');
+      }
+
+      floorCards.innerHTML = floorKeys.map(fk => {
+        const count = stayFloorTotals[fk] || 0;
+        const title = FLOOR_LABELS[fk] || fk;
+        return `
+          <div class="floor-card">
+            <div class="floor-name">${title}</div>
+            <div class="floor-total">${count} <span>people</span></div>
+          </div>
+        `;
+      }).join('');
+
+      // Plain-text summary for Copy Summary button
+      summaryReportText = [
+        `Stay Guests (宿泊): ${stayTotal} (Male: ${stayMale} | Female: ${stayFemale})`,
+        ...floorKeys.map(fk => `${FLOOR_LABELS[fk] || fk}: ${stayFloorTotals[fk] || 0} people`),
+        `Nap Guests (仮眠): ${napTotal} (Male: ${napMale} | Female: ${napFemale})`,
+        `Sauna / Shower (利用区分): ${saunaShowerTotal} (Sauna: ${saunaCount}, Shower: ${showerCount})`
+      ].join('\n');
+
+      // 3. Render Filter Tabs (All, Stay, Nap, Sauna/Shower)
+      const tabDefinitions = [
+        { key: 'ALL', label: `All (${rows.length})` },
+        { key: 'STAY', label: `Stay (${stayTotal})` },
+        { key: 'NAP', label: `Nap / 仮眠 (${napTotal})` },
+        { key: 'SAUNA_SHOWER', label: `Sauna / Shower (${saunaShowerTotal})` }
+      ];
+
+      filterTabs.innerHTML = tabDefinitions.map(tab => {
+        const isActive = activeFilter === tab.key;
+        return `<button type="button" class="tab-btn ${isActive ? 'active' : ''}" data-filter="${tab.key}">${tab.label}</button>`;
+      }).join('');
+
+      filterTabs.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.getAttribute('data-filter');
+          render();
+        });
+      });
+
+      // 4. Filter and Render 5-Column Verification Table
+      const filteredRows = processed.filter(item => {
+        if (activeFilter === 'ALL') return true;
+        return item.category === activeFilter;
+      });
+
+      rowCountLabel.textContent = `Showing ${filteredRows.length} of ${processed.length} rows`;
+
+      if (filteredRows.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 24px; color: var(--text-muted);">
+              No guests in this filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tableBody.innerHTML = filteredRows.map(item => {
+        let categoryBadge = `<span class="pill pill-indigo">Stay (宿泊)</span>`;
+        if (item.category === 'NAP') {
+          categoryBadge = `<span class="pill pill-emerald">Nap (仮眠)</span>`;
+        } else if (item.category === 'SAUNA_SHOWER') {
+          const label = item.hasSauna && item.hasShower
+            ? 'Sauna & Shower'
+            : (item.hasSauna ? 'Sauna' : 'Shower');
+          categoryBadge = `<span class="pill pill-amber">${label}</span>`;
+        }
+
+        let genderHtml = `<span class="pill pill-muted">-</span>`;
+        if (item.gender === 'MALE') {
+          genderHtml = `<span class="pill pill-sky">Male (男性)</span>`;
+        } else if (item.gender === 'FEMALE') {
+          genderHtml = `<span class="pill pill-rose">Female (女性)</span>`;
+        }
+
+        const floorText = item.category === 'STAY'
+          ? escapeHtml(FLOOR_LABELS[item.floor] || item.floor)
+          : `<span style="color: var(--text-muted);">${escapeHtml(FLOOR_LABELS[item.floor] || item.floor)}</span>`;
+
+        return `
+          <tr>
+            <td>${categoryBadge}</td>
+            <td style="font-weight: 700; color: var(--indigo);">${floorText}</td>
+            <td style="font-family: ui-monospace, monospace; font-weight: 600;">${escapeHtml(item.unit)}</td>
+            <td>${genderHtml}</td>
+            <td style="color: var(--text-muted); font-size: 12px;">${escapeHtml(item.categoryRaw || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HOTEL</title>
+  <title>Hotel Guest &amp; Floor Counter</title>
   <style>
     /* High-contrast dark mode design system (100% self-contained, zero external dependencies) */
     :root {
@@ -179,7 +179,7 @@
       opacity: 0.92;
     }
 
-    /* Drag & Drop ExcelExcelをドラッグ＆ドロップする */
+    /* Drag & Drop Excel / CSV Zone */
     .drop-zone {
       position: relative;
       border: 2px dashed var(--border-strong);
@@ -628,6 +628,152 @@
     .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
     .pill-muted { background: var(--bg-subtle); color: var(--text-muted); }
 
+    /* Outlook Daily Report & Tester Panel */
+    .outlook-panel {
+      background: var(--bg-card);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .outlook-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .outlook-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .outlook-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .email-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .email-meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      background: var(--sky-soft);
+      color: var(--sky);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .tag-chip:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--sky);
+    }
+
+    .template-editor {
+      min-height: 210px;
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .preview-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+
+    .preview-subject {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .preview-body {
+      flex: 1;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-main);
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      min-height: 190px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-sky {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+    .btn-sky:hover {
+      opacity: 0.92;
+    }
+
+    .btn-gmail {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .btn-gmail:hover {
+      opacity: 0.92;
+    }
+
+    .btn-gmail-test {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
+    .btn-gmail-test:hover {
+      border-color: var(--rose);
+    }
+
+    .btn-test {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .btn-test:hover {
+      border-color: var(--emerald);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -643,28 +789,30 @@
           <p>Drop Excel (.xlsx / .xls / .csv) or Copy-Paste • Stay • Male/Female • Sauna Courses • Nap • 4F–8F</p>
         </div>
       </div>
+      <div class="btn-group">
+        <button id="jumpOutlookBtn" type="button" class="btn-primary">Gmail / Outlook 日報メール ▾</button>
+      </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- Step 1: Drop Excel File OR Paste Excel Area / Excelファイルをドロップするか、Excelの範囲を貼り付けてください -->
+    <!-- Step 1: Drop Excel File OR Paste Excel Area -->
     <section class="card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">1. Drop Excel File/ Excelファイルをドロップする
-</h2>
-          <p class="section-sub">.</p>  
+          <h2 class="section-title">1. Drop Excel File or Paste Data</h2>
+          <p class="section-sub">100% local in your browser — no guest data ever leaves your computer.</p>
         </div>
         <div class="btn-group">
-          <button id="sampleBtn" type="button" class="btn-primary"> EXAMPLE / 例</button>
-          <button id="clearBtn" type="button">Clear / クリア </button>
+          <button id="sampleBtn" type="button" class="btn-primary">Load Sample Data</button>
+          <button id="clearBtn" type="button">Clear</button>
         </div>
       </div>
 
       <!-- Drag & Drop / File Picker Zone -->
-      <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel  here">
-        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel" />
+      <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel or CSV file here">
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel or CSV File" />
         <div class="drop-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -750,7 +898,72 @@
           <button id="copyReportBtn" type="button" class="btn-primary">Copy Summary</button>
         </div>
         <div id="floorCards" class="floors-grid"></div>
+      <!-- Step 4: Gmail & Outlook Japanese Daily Report Email Generator & Tester -->
+      <div id="outlookSection" class="outlook-panel">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title c-sky">Gmail / Outlook 日報メール作成 &amp; テスト送信 (Japanese Daily Report)</h2>
+            <p class="section-sub">テンプレートと送信先を自動保存します。Excelを読み込むと人数が自動反映され、GmailまたはOutlookでワンクリック作成できます。</p>
+          </div>
+          <div class="btn-group">
+            <button id="resetTemplateBtn" type="button">デフォルトに戻す (Reset Template)</button>
+          </div>
+        </div>
+
+        <div class="outlook-grid">
+          <!-- Left Column: Recipient, Subject & Editable Template -->
+          <div class="outlook-col">
+            <div class="email-meta-grid">
+              <div class="field">
+                <label for="emailToInput">宛先 / テスト送信先 (To Email)</label>
+                <input type="text" id="emailToInput" placeholder="example@gmail.com / example@hotel.co.jp" />
+              </div>
+              <div class="field">
+                <label for="emailCcInput">CC (任意 / Optional)</label>
+                <input type="text" id="emailCcInput" placeholder="manager@hotel.co.jp" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="emailSubjectInput">件名テンプレート (Subject)</label>
+              <input type="text" id="emailSubjectInput" />
+            </div>
+
+            <div class="field">
+              <label>自動挿入タグ (クリックで本文テンプレートに挿入)</label>
+              <div id="tagChipsContainer" class="tag-chips"></div>
+            </div>
+
+            <div class="field">
+              <label for="emailTemplateInput">メール本文テンプレート (ご自身の定型文を貼り付けて編集できます)</label>
+              <textarea id="emailTemplateInput" class="template-editor" placeholder="ここに毎日の定型メール本文を入力してください..."></textarea>
+            </div>
+          </div>
+
+          <!-- Right Column: Live Rendered Email Preview & Send Buttons -->
+          <div class="outlook-col">
+            <div class="preview-box">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                <span style="font-size: 12px; font-weight: 700; color: var(--sky);">送信プレビュー (Live Rendered Email)</span>
+                <span id="mailtoLengthNote" style="font-size: 11px; color: var(--text-muted);"></span>
+              </div>
+
+              <div class="preview-subject" id="emailPreviewSubject"></div>
+              <div class="preview-body" id="emailPreviewBody"></div>
+
+              <div class="btn-group" style="margin-top: 4px;">
+                <button id="openGmailBtn" type="button" class="btn-gmail">Gmailで作成 (Open in Gmail)</button>
+                <button id="openOutlookBtn" type="button" class="btn-sky">Outlookで作成 (Open in Outlook)</button>
+                <button id="sendTestGmailBtn" type="button" class="btn-gmail-test">Gmailでテスト送信 (Test in Gmail)</button>
+                <button id="sendTestOutlookBtn" type="button" class="btn-test">Outlookでテスト送信 (Test in Outlook)</button>
+                <button id="copyEmailBodyBtn" type="button" class="btn-primary">本文をコピー (Copy Body)</button>
+                <button id="copyEmailAllBtn" type="button">件名＋本文をコピー</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
       <!-- 8-Column Verification Table -->
       <div class="card">
         <div class="table-toolbar">
@@ -803,6 +1016,60 @@
     let isCoursePanelOpen = true;
     let summaryReportText = '';
     let saunaRosterText = '';
+    let latestReportTokens = {};
+    let renderedEmailSubject = '';
+    let renderedEmailBody = '';
+
+    const STORAGE_KEYS = {
+      to: 'hotel_counter_outlook_to_v1',
+      cc: 'hotel_counter_outlook_cc_v1',
+      subject: 'hotel_counter_outlook_subject_v1',
+      body: 'hotel_counter_outlook_body_v1'
+    };
+
+    const DEFAULT_SUBJECT_TEMPLATE = '【日報】{DATE} 宿泊・サウナ利用人数報告';
+    const DEFAULT_BODY_TEMPLATE = [
+      'お疲れ様です。',
+      '{DATE} の利用人数をご報告いたします。',
+      '',
+      '■ 宿泊人数合計：{STAY}名（男性：{STAY_MALE}名 / 女性：{STAY_FEMALE}名）',
+      '・4F：{4F}名',
+      '・6F：{6F}名',
+      '・7F：{7F}名',
+      '・8F：{8F}名',
+      '',
+      '■ 仮眠（デイユース）：{NAP}名',
+      '',
+      '■ サウナ・シャワー合計：{SAUNA}名',
+      '・クイックコース：{QUICK}名',
+      '・1時間コース：{1H}名',
+      '・3時間コース：{3H}名',
+      '{SAUNA_NAMES}',
+      '',
+      '■ 全体合計（有効）：{TOTAL}名（男性：{MALE}名 / 女性：{FEMALE}名）',
+      '',
+      'よろしくお願いいたします。'
+    ].join('\n');
+
+    const TEMPLATE_TAGS = [
+      { tag: '{DATE}', desc: '今日の日付' },
+      { tag: '{STAY}', desc: '宿泊合計' },
+      { tag: '{STAY_MALE}', desc: '宿泊(男)' },
+      { tag: '{STAY_FEMALE}', desc: '宿泊(女)' },
+      { tag: '{4F}', desc: '4F人数' },
+      { tag: '{6F}', desc: '6F人数' },
+      { tag: '{7F}', desc: '7F人数' },
+      { tag: '{8F}', desc: '8F人数' },
+      { tag: '{NAP}', desc: '仮眠人数' },
+      { tag: '{SAUNA}', desc: 'サウナ合計' },
+      { tag: '{QUICK}', desc: 'クイック' },
+      { tag: '{1H}', desc: '1時間' },
+      { tag: '{3H}', desc: '3時間' },
+      { tag: '{SAUNA_NAMES}', desc: 'サウナ利用者名' },
+      { tag: '{MALE}', desc: '全体男性' },
+      { tag: '{FEMALE}', desc: '全体女性' },
+      { tag: '{TOTAL}', desc: '全体合計' }
+    ];
 
     // DOM Elements
     const dropZone = document.getElementById('dropZone');
@@ -833,6 +1100,250 @@
     const tableBody = document.getElementById('tableBody');
     const rowCountLabel = document.getElementById('rowCountLabel');
     const copyReportBtn = document.getElementById('copyReportBtn');
+
+    // Outlook Report DOM Elements
+    const jumpOutlookBtn = document.getElementById('jumpOutlookBtn');
+    const outlookSection = document.getElementById('outlookSection');
+    const resetTemplateBtn = document.getElementById('resetTemplateBtn');
+    const emailToInput = document.getElementById('emailToInput');
+    const emailCcInput = document.getElementById('emailCcInput');
+    const emailSubjectInput = document.getElementById('emailSubjectInput');
+    const tagChipsContainer = document.getElementById('tagChipsContainer');
+    const emailTemplateInput = document.getElementById('emailTemplateInput');
+    const mailtoLengthNote = document.getElementById('mailtoLengthNote');
+    const emailPreviewSubject = document.getElementById('emailPreviewSubject');
+    const emailPreviewBody = document.getElementById('emailPreviewBody');
+    const openGmailBtn = document.getElementById('openGmailBtn');
+    const openOutlookBtn = document.getElementById('openOutlookBtn');
+    const sendTestGmailBtn = document.getElementById('sendTestGmailBtn');
+    const sendTestOutlookBtn = document.getElementById('sendTestOutlookBtn');
+    const copyEmailBodyBtn = document.getElementById('copyEmailBodyBtn');
+    const copyEmailAllBtn = document.getElementById('copyEmailAllBtn');
+
+    /**
+     * Initialize saved Gmail & Outlook template settings and tag chips
+     */
+    function initOutlookPanel() {
+      try {
+        emailToInput.value = localStorage.getItem(STORAGE_KEYS.to) || '';
+        emailCcInput.value = localStorage.getItem(STORAGE_KEYS.cc) || '';
+        emailSubjectInput.value = localStorage.getItem(STORAGE_KEYS.subject) || DEFAULT_SUBJECT_TEMPLATE;
+        emailTemplateInput.value = localStorage.getItem(STORAGE_KEYS.body) || DEFAULT_BODY_TEMPLATE;
+      } catch (e) {
+        emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
+        emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
+      }
+
+      tagChipsContainer.innerHTML = TEMPLATE_TAGS.map(item =>
+        `<button type="button" class="tag-chip" data-tag="${item.tag}" title="${item.desc}を挿入">${item.tag} (${item.desc})</button>`
+      ).join('');
+
+      tagChipsContainer.querySelectorAll('.tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const tag = chip.getAttribute('data-tag');
+          insertTagAtCursor(emailTemplateInput, tag);
+          saveOutlookSettings();
+          updateOutlookPreview();
+        });
+      });
+
+      [emailToInput, emailCcInput, emailSubjectInput, emailTemplateInput].forEach(el => {
+        el.addEventListener('input', () => {
+          saveOutlookSettings();
+          updateOutlookPreview();
+        });
+      });
+
+      resetTemplateBtn.addEventListener('click', () => {
+        emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
+        emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
+        saveOutlookSettings();
+        updateOutlookPreview();
+        showStatus('メールテンプレートをデフォルトに戻しました。', false);
+      });
+
+      jumpOutlookBtn.addEventListener('click', () => {
+        if (resultsSection.classList.contains('hidden')) {
+          showStatus('先にExcelファイルをドロップするか「Load Sample Data」を押してください。', true);
+          return;
+        }
+        outlookSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      openGmailBtn.addEventListener('click', () => {
+        launchEmailCompose('gmail', false);
+      });
+
+      openOutlookBtn.addEventListener('click', () => {
+        launchEmailCompose('outlook', false);
+      });
+
+      sendTestGmailBtn.addEventListener('click', () => {
+        launchEmailCompose('gmail', true);
+      });
+
+      sendTestOutlookBtn.addEventListener('click', () => {
+        launchEmailCompose('outlook', true);
+      });
+
+      copyEmailBodyBtn.addEventListener('click', () => {
+        if (!renderedEmailBody) return;
+        copyTextToClipboard(renderedEmailBody, 'メール本文をコピーしました！Gmail・Outlookに貼り付けできます。');
+      });
+
+      copyEmailAllBtn.addEventListener('click', () => {
+        if (!renderedEmailBody) return;
+        const fullText = `件名: ${renderedEmailSubject}\n\n${renderedEmailBody}`;
+        copyTextToClipboard(fullText, '件名と本文をコピーしました！');
+      });
+    }
+
+    function saveOutlookSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.to, emailToInput.value.trim());
+        localStorage.setItem(STORAGE_KEYS.cc, emailCcInput.value.trim());
+        localStorage.setItem(STORAGE_KEYS.subject, emailSubjectInput.value);
+        localStorage.setItem(STORAGE_KEYS.body, emailTemplateInput.value);
+      } catch (e) {
+        // Ignore storage quota errors in restricted modes
+      }
+    }
+
+    function insertTagAtCursor(textarea, tagText) {
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const before = textarea.value.substring(0, start);
+      const after = textarea.value.substring(end);
+      textarea.value = before + tagText + after;
+      textarea.focus();
+      textarea.selectionStart = textarea.selectionEnd = start + tagText.length;
+    }
+
+    function getJapaneseTodayString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const w = weekdays[now.getDay()];
+      return `${y}年${m}月${d}日(${w})`;
+    }
+
+    function applyTemplateTokens(templateStr, tokens) {
+      return String(templateStr || '').replace(/\{[A-Z0-9_]+\}/g, (match) => {
+        return Object.prototype.hasOwnProperty.call(tokens, match) ? tokens[match] : match;
+      });
+    }
+
+    function updateOutlookPreview() {
+      const tokens = latestReportTokens || {};
+      renderedEmailSubject = applyTemplateTokens(emailSubjectInput.value || DEFAULT_SUBJECT_TEMPLATE, tokens);
+      renderedEmailBody = applyTemplateTokens(emailTemplateInput.value || DEFAULT_BODY_TEMPLATE, tokens);
+
+      emailPreviewSubject.textContent = `件名: ${renderedEmailSubject}`;
+      emailPreviewBody.textContent = renderedEmailBody;
+
+      const testUrl = buildMailtoUrl(emailToInput.value.trim(), emailCcInput.value.trim(), renderedEmailSubject, renderedEmailBody);
+      if (testUrl.length > 1950) {
+        mailtoLengthNote.textContent = `長文注意 (${renderedEmailBody.length}文字) — Outlookで切れる場合はGmailまたは「本文をコピー」をご利用ください`;
+        mailtoLengthNote.style.color = 'var(--amber)';
+      } else {
+        mailtoLengthNote.textContent = `Gmail / Outlook 連携準備完了 (${renderedEmailBody.length}文字)`;
+        mailtoLengthNote.style.color = 'var(--emerald)';
+      }
+    }
+
+    function buildMailtoUrl(toAddr, ccAddr, subjectText, bodyText) {
+      const params = [];
+      if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
+      if (subjectText) params.push(`subject=${encodeURIComponent(subjectText)}`);
+      if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
+      const query = params.length > 0 ? `?${params.join('&')}` : '';
+      return `mailto:${encodeURIComponent(toAddr)}${query}`;
+    }
+
+    function buildGmailComposeUrl(toAddr, ccAddr, subjectText, bodyText) {
+      const params = ['view=cm', 'fs=1'];
+      if (toAddr) params.push(`to=${encodeURIComponent(toAddr)}`);
+      if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
+      if (subjectText) params.push(`su=${encodeURIComponent(subjectText)}`);
+      if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
+      return `https://mail.google.com/mail/?${params.join('&')}`;
+    }
+
+    function launchEmailCompose(provider, isTestMode) {
+      updateOutlookPreview();
+      const toAddr = emailToInput.value.trim();
+      const ccAddr = emailCcInput.value.trim();
+
+      if (isTestMode && !toAddr) {
+        emailToInput.focus();
+        showStatus('テスト送信先のメールアドレスを「宛先 / テスト送信先 (To Email)」に入力してください。', true);
+        return;
+      }
+
+      const finalSubject = isTestMode ? `【テスト】${renderedEmailSubject}` : renderedEmailSubject;
+
+      // Copy body to clipboard automatically as a safety backup
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = renderedEmailBody;
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        document.body.removeChild(helper);
+      } catch (e) {
+        // Ignore silent copy fallback failure
+      }
+
+      if (provider === 'gmail') {
+        const gmailUrl = buildGmailComposeUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
+        const win = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          const anchor = document.createElement('a');
+          anchor.href = gmailUrl;
+          anchor.target = '_blank';
+          anchor.rel = 'noopener noreferrer';
+          anchor.style.display = 'none';
+          document.body.appendChild(anchor);
+          anchor.click();
+          document.body.removeChild(anchor);
+        }
+
+        if (isTestMode) {
+          showStatus(`Gmailのテストメール作成画面を開きました（宛先: ${toAddr}）。内容を確認して送信ボタンを押してください。`, false);
+        } else {
+          showStatus(
+            toAddr
+              ? `Gmailのメール作成画面を開きました（宛先: ${toAddr}）。`
+              : 'Gmailのメール作成画面を開きました（宛先が空欄のためGmail側で宛先を入力してください）。',
+            false
+          );
+        }
+        return;
+      }
+
+      const mailtoHref = buildMailtoUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
+      const anchor = document.createElement('a');
+      anchor.href = mailtoHref;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+
+      if (isTestMode) {
+        showStatus(`テストメール作成画面をOutlookで起動しました（宛先: ${toAddr}）。念のため本文もクリップボードにコピー済みです。`, false);
+      } else {
+        showStatus(
+          toAddr
+            ? `Outlookメール作成画面を起動しました（宛先: ${toAddr}）。`
+            : 'Outlookメール作成画面を起動しました（宛先が空欄のためOutlook側で宛先を選択してください）。',
+          false
+        );
+      }
+    }
+
+    initOutlookPanel();
 
     // Realistic Sample Data using exact Japanese Katakana/Kanji course names in プラン名称 and guest names in 氏名
     const SAMPLE_DATA = [
@@ -2057,6 +2568,43 @@
           `Nap Guests (仮眠): ${napTotal} (Male: ${napMale} | Female: ${napFemale})`,
           saunaRosterText
         ].join('\n');
+
+        // Build live token map for the Japanese Outlook Daily Report template
+        const quickBucket = saunaCourseMap['クイックコース (Quick Course)'];
+        const oneHourBucket = saunaCourseMap['1時間コース (1 Hour Course)'];
+        const threeHourBucket = saunaCourseMap['3時間コース (3 Hour Course)'];
+
+        const saunaNamesFormatted = courseList.map(c => {
+          const namesStr = c.guests.length > 0
+            ? c.guests.map(g => g.name).join('、')
+            : 'なし';
+          return `  ・${c.shortTitle}（${c.total}名）：${namesStr}`;
+        }).join('\n');
+
+        latestReportTokens = {
+          '{DATE}': getJapaneseTodayString(),
+          '{STAY}': String(stayTotal),
+          '{STAY_MALE}': String(stayMale),
+          '{STAY_FEMALE}': String(stayFemale),
+          '{4F}': String(stayFloorTotals['4F'] || 0),
+          '{6F}': String(stayFloorTotals['6F'] || 0),
+          '{7F}': String(stayFloorTotals['7F'] || 0),
+          '{8F}': String(stayFloorTotals['8F'] || 0),
+          '{NAP}': String(napTotal),
+          '{NAP_MALE}': String(napMale),
+          '{NAP_FEMALE}': String(napFemale),
+          '{SAUNA}': String(saunaShowerTotal),
+          '{SAUNA_MALE}': String(saunaShowerMale),
+          '{SAUNA_FEMALE}': String(saunaShowerFemale),
+          '{QUICK}': String(quickBucket ? quickBucket.total : 0),
+          '{1H}': String(oneHourBucket ? oneHourBucket.total : 0),
+          '{3H}': String(threeHourBucket ? threeHourBucket.total : 0),
+          '{SAUNA_NAMES}': saunaNamesFormatted,
+          '{MALE}': String(allMale),
+          '{FEMALE}': String(allFemale),
+          '{TOTAL}': String(activeTotal)
+        };
+        updateOutlookPreview();
 
         // 3. Render Filter Tabs
         const tabDefinitions = [

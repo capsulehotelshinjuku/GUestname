@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hotel Guest &amp; Floor Counter</title>
+  <title>HOTEL</title>
   <style>
     /* High-contrast dark mode design system (100% self-contained, zero external dependencies) */
     :root {
@@ -179,7 +179,7 @@
       opacity: 0.92;
     }
 
-    /* Drag & Drop Excel / CSV Zone */
+    /* Drag & Drop ExcelExcelをドラッグ＆ドロップする */
     .drop-zone {
       position: relative;
       border: 2px dashed var(--border-strong);
@@ -648,22 +648,23 @@
 
   <main class="container">
 
-    <!-- Step 1: Drop Excel File OR Paste Excel Area -->
+    <!-- Step 1: Drop Excel File OR Paste Excel Area / Excelファイルをドロップするか、Excelの範囲を貼り付けてください -->
     <section class="card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">1. Drop Excel File or Paste Data</h2>
-          <p class="section-sub">100% local in your browser — no guest data ever leaves your computer.</p>
+          <h2 class="section-title">1. Drop Excel File/ Excelファイルをドロップする
+</h2>
+          <p class="section-sub">.</p>  
         </div>
         <div class="btn-group">
-          <button id="sampleBtn" type="button" class="btn-primary">Load Sample Data</button>
-          <button id="clearBtn" type="button">Clear</button>
+          <button id="sampleBtn" type="button" class="btn-primary"> EXAMPLE / 例</button>
+          <button id="clearBtn" type="button">Clear / クリア </button>
         </div>
       </div>
 
       <!-- Drag & Drop / File Picker Zone -->
-      <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel or CSV file here">
-        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel or CSV File" />
+      <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel  here">
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel" />
         <div class="drop-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

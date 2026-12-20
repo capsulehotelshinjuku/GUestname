@@ -1,2739 +1,2130 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hotel Guest &amp; Floor Counter</title>
-  <style>
-    /* High-contrast dark mode design system (100% self-contained, zero external dependencies) */
-    :root {
-      --bg-page: #090d16;
-      --bg-card: #111827;
-      --bg-subtle: #1e293b;
-      --bg-input: #0b1120;
-      --border: #1f2937;
-      --border-strong: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --indigo: #818cf8;
-      --indigo-solid: #4f46e5;
-      --indigo-soft: rgba(79, 70, 229, 0.18);
-      --indigo-border: rgba(99, 102, 241, 0.4);
-      --sky: #38bdf8;
-      --sky-soft: rgba(14, 165, 233, 0.16);
-      --rose: #fb7185;
-      --rose-soft: rgba(244, 63, 94, 0.16);
-      --amber: #fbbf24;
-      --amber-soft: rgba(245, 158, 11, 0.16);
-      --emerald: #34d399;
-      --emerald-soft: rgba(16, 185, 129, 0.16);
-      --purple: #c084fc;
-      --purple-soft: rgba(192, 132, 252, 0.16);
-      --radius-lg: 16px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* Sticky Top Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(17, 24, 39, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: var(--radius-md);
-      background: var(--indigo-solid);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 13px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand h1 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand p {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 15px;
-      font-weight: 700;
-    }
-
-    .section-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .btn-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button, .file-picker-btn {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 9px 14px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    button:hover, .file-picker-btn:hover {
-      border-color: var(--indigo);
-    }
-
-    .btn-primary {
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      border-color: var(--indigo-border);
-    }
-
-    .btn-solid {
-      background: var(--indigo-solid);
-      color: #ffffff;
-      border-color: var(--indigo-solid);
-    }
-
-    .btn-solid:hover {
-      opacity: 0.92;
-    }
-
-    /* Drag & Drop Excel / CSV Zone */
-    .drop-zone {
-      position: relative;
-      border: 2px dashed var(--border-strong);
-      background: var(--bg-input);
-      border-radius: var(--radius-md);
-      padding: 22px 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: border-color 0.18s, background-color 0.18s;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .file-overlay-input {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0;
-      cursor: pointer;
-      z-index: 5;
-    }
-
-    .drop-zone:hover,
-    .drop-zone.dragover {
-      border-color: var(--indigo);
-      background: rgba(79, 70, 229, 0.08);
-    }
-
-    .drop-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .drop-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .drop-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .file-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--indigo-soft);
-      color: var(--indigo);
-      border: 1px solid var(--indigo-border);
-      margin-top: 4px;
-    }
-
-    .divider-label {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 14px 0;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .divider-label::before,
-    .divider-label::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border-strong);
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 96px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-input);
-      color: var(--text-main);
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      resize: vertical;
-    }
-
-    textarea:focus, select:focus, input[type="text"]:focus {
-      outline: 2px solid var(--indigo);
-      outline-offset: 1px;
-    }
-
-    .status-banner {
-      margin-top: 12px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border-strong);
-      background: var(--emerald-soft);
-      color: var(--emerald);
-    }
-
-    .status-banner.warn {
-      background: var(--amber-soft);
-      color: var(--amber);
-    }
-
-    /* 4 Column Selectors */
-    .selectors-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    select, input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    /* Top 4 Summary Cards */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-
-    .metric-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-      transition: border-color 0.15s, transform 0.15s;
-    }
-
-    .metric-label {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      margin-bottom: 6px;
-    }
-
-    .metric-value {
-      font-size: 32px;
-      font-weight: 800;
-      line-height: 1.15;
-      margin-bottom: 8px;
-    }
-
-    .metric-sub {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .c-indigo { color: var(--indigo); }
-    .c-sky { color: var(--sky); }
-    .c-rose { color: var(--rose); }
-    .c-amber { color: var(--amber); }
-    .c-emerald { color: var(--emerald); }
-    .c-purple { color: var(--purple); }
-
-    .metric-card.clickable {
-      cursor: pointer;
-    }
-
-    .metric-card.clickable:hover,
-    .metric-card.clickable.active-card {
-      border-color: var(--amber);
-    }
-
-    .card-toggle-hint {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border-strong);
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--amber);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    /* Sauna Course Breakdown Drawer */
-    .course-panel {
-      background: var(--bg-card);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .course-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-
-    .course-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      cursor: pointer;
-      transition: border-color 0.15s, background-color 0.15s;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .course-card:hover {
-      border-color: var(--amber);
-    }
-
-    .course-card.selected-course {
-      border-color: var(--amber);
-      background: rgba(245, 158, 11, 0.1);
-    }
-
-    .course-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .course-count {
-      font-size: 26px;
-      font-weight: 800;
-      color: var(--amber);
-      line-height: 1.15;
-    }
-
-    .course-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .course-guest-list {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 210px;
-      overflow-y: auto;
-    }
-
-    .course-guest-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-size: 12px;
-    }
-
-    .course-guest-name {
-      font-weight: 700;
-      color: var(--text-main);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .course-guest-meta {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    /* Floor Breakdown Grid (People Only) */
-    .floors-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-
-    .floor-card {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .floor-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--indigo);
-    }
-
-    .floor-total {
-      font-size: 28px;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.15;
-    }
-
-    .floor-total span {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    /* Filter Tabs, Search & 6-Column Table */
-    .table-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      border: 1px solid transparent;
-    }
-
-    .tab-btn.active {
-      background: var(--indigo-solid);
-      color: #ffffff;
-    }
-
-    .search-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .search-input {
-      width: 220px !important;
-      padding: 7px 12px !important;
-      font-size: 12px !important;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-      max-height: 460px;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 13px;
-    }
-
-    thead th {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    tbody td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    tbody tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: var(--bg-subtle);
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .pill-sky { background: var(--sky-soft); color: var(--sky); }
-    .pill-rose { background: var(--rose-soft); color: var(--rose); }
-    .pill-amber { background: var(--amber-soft); color: var(--amber); }
-    .pill-emerald { background: var(--emerald-soft); color: var(--emerald); }
-    .pill-indigo { background: var(--indigo-soft); color: var(--indigo); }
-    .pill-muted { background: var(--bg-subtle); color: var(--text-muted); }
-
-    /* Outlook Daily Report & Tester Panel */
-    .outlook-panel {
-      background: var(--bg-card);
-      border: 1px solid rgba(56, 189, 248, 0.42);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    }
-
-    .outlook-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
-
-    @media (max-width: 860px) {
-      .outlook-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .outlook-col {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .email-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 560px) {
-      .email-meta-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .tag-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .tag-chip {
-      padding: 4px 9px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-weight: 700;
-      background: var(--sky-soft);
-      color: var(--sky);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .tag-chip:hover {
-      background: rgba(56, 189, 248, 0.28);
-      border-color: var(--sky);
-    }
-
-    .template-editor {
-      min-height: 210px;
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .preview-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      height: 100%;
-    }
-
-    .preview-subject {
-      padding: 8px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .preview-body {
-      flex: 1;
-      white-space: pre-wrap;
-      word-break: break-word;
-      font-size: 13px;
-      line-height: 1.65;
-      color: var(--text-main);
-      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-      min-height: 190px;
-      max-height: 310px;
-      overflow-y: auto;
-      padding: 10px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-    }
-
-    .btn-sky {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #0284c7;
-    }
-
-    .btn-sky:hover {
-      opacity: 0.92;
-    }
-
-    .btn-gmail {
-      background: #dc2626;
-      color: #ffffff;
-      border-color: #dc2626;
-    }
-
-    .btn-gmail:hover {
-      opacity: 0.92;
-    }
-
-    .btn-gmail-test {
-      background: var(--rose-soft);
-      color: var(--rose);
-      border-color: rgba(251, 113, 133, 0.45);
-    }
-
-    .btn-gmail-test:hover {
-      border-color: var(--rose);
-    }
-
-    .btn-test {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-
-    .btn-test:hover {
-      border-color: var(--emerald);
-    }
-
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hotel Guest &amp; Floor Counter</title>
+<style>
+:root{--bg-page:#090d16;--bg-card:#111827;--bg-subtle:#1e293b;--bg-input:#0b1120;--border:#1f2937;--border-strong:#334155;--text-main:#f8fafc;--text-muted:#94a3b8;--indigo:#818cf8;--indigo-solid:#4f46e5;--indigo-soft:rgba(79,70,229,.18);--indigo-border:rgba(99,102,241,.4);--sky:#38bdf8;--sky-soft:rgba(14,165,233,.16);--rose:#fb7185;--rose-soft:rgba(244,63,94,.16);--amber:#fbbf24;--amber-soft:rgba(245,158,11,.16);--emerald:#34d399;--emerald-soft:rgba(16,185,129,.16);--purple:#c084fc;--purple-soft:rgba(192,132,252,.16);--radius-lg:22px;--radius-md:16px;--radius-sm:12px;--ring:0 0 0 3px rgba(129,140,248,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;background:radial-gradient(900px 420px at 12% -8%,rgba(79,70,229,.20),transparent 60%),radial-gradient(800px 380px at 100% 0%,rgba(14,165,233,.12),transparent 55%),var(--bg-page);background-attachment:fixed;color:var(--text-main);line-height:1.5;min-height:100vh;-webkit-font-smoothing:antialiased;letter-spacing:.005em}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(9,13,22,.62);backdrop-filter:saturate(160%) blur(18px);border-bottom:1px solid rgba(148,163,184,.14)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-badge{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#6366f1,#4f46e5 55%,#0ea5e9);box-shadow:0 6px 18px rgba(79,70,229,.45);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.brand p{font-size:12px;color:var(--text-muted)}
+.container{max-width:1120px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:22px}
+.card,.metric-card,.course-panel,.outlook-panel{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%),var(--bg-card);border:1px solid rgba(148,163,184,.14);border-radius:var(--radius-lg);padding:20px;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.35)}
+.section-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.section-title{font-size:16px;font-weight:800;letter-spacing:-.01em}
+.section-sub{font-size:12.5px;line-height:1.6;color:var(--text-muted);margin-top:2px}
+.btn-group{display:flex;flex-wrap:wrap;gap:8px}
+button,.file-picker-btn{font-family:inherit;cursor:pointer;border-radius:var(--radius-sm);font-size:12.5px;font-weight:600;padding:10px 16px;border:1px solid var(--border-strong);background:var(--bg-subtle);color:var(--text-main);transition:transform .12s,border-color .15s,background-color .15s,opacity .15s,box-shadow .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.file-picker-btn:hover{border-color:var(--indigo);transform:translateY(-1px)}
+button:active{transform:scale(.97)}
+.btn-primary{background:var(--indigo-soft);color:var(--indigo);border-color:var(--indigo-border)}
+.btn-solid{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;border-color:var(--indigo-solid);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.btn-solid:hover{opacity:.92}
+.drop-zone{position:relative;border:2px dashed var(--border-strong);background:rgba(11,17,32,.6);border-radius:var(--radius-lg);padding:36px 16px;text-align:center;cursor:pointer;transition:border-color .18s,background-color .18s,box-shadow .18s;display:flex;flex-direction:column;align-items:center;gap:8px}
+.file-overlay-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:5}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--indigo);background:rgba(79,70,229,.08);box-shadow:0 0 0 6px rgba(79,70,229,.12)}
+.drop-icon{width:48px;height:48px;border-radius:14px;background:var(--indigo-soft);color:var(--indigo);display:flex;align-items:center;justify-content:center}
+.drop-title{font-size:15px;font-weight:700;color:var(--text-main)}
+.drop-sub{font-size:12px;color:var(--text-muted)}
+.file-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;background:var(--indigo-soft);color:var(--indigo);border:1px solid var(--indigo-border);margin-top:4px}
+.divider-label{display:flex;align-items:center;gap:12px;margin:14px 0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.divider-label::before,.divider-label::after{content:"";flex:1;height:1px;background:var(--border-strong)}
+textarea{width:100%;min-height:96px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-main);padding:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:13px;resize:vertical;transition:border-color .15s,box-shadow .15s}
+textarea:focus,select:focus,input[type="text"]:focus,button:focus-visible{outline:none;box-shadow:var(--ring);border-color:var(--indigo)}
+.status-banner{position:sticky;top:78px;z-index:25;margin-top:12px;padding:10px 14px;border-radius:var(--radius-sm);font-size:12px;font-weight:600;border:1px solid var(--border-strong);background:var(--emerald-soft);color:var(--emerald);backdrop-filter:blur(10px);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.status-banner.warn{background:var(--amber-soft);color:var(--amber)}
+.selectors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:6px}
+select,input[type="text"]{width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-main);font-size:13px;font-weight:600;transition:border-color .15s,box-shadow .15s}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.metric-card{transition:border-color .15s,transform .2s}
+.metric-card:hover{transform:translateY(-3px);border-color:rgba(129,140,248,.5)}
+.metric-label{font-size:12.5px;font-weight:700;letter-spacing:.02em;margin-bottom:6px}
+.metric-value{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-bottom:8px;font-variant-numeric:tabular-nums}
+.metric-sub{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.c-indigo{color:var(--indigo)}.c-sky{color:var(--sky)}.c-rose{color:var(--rose)}.c-amber{color:var(--amber)}.c-emerald{color:var(--emerald)}.c-purple{color:var(--purple)}
+.metric-card.clickable{cursor:pointer}
+.metric-card.clickable:hover,.metric-card.clickable.active-card{border-color:var(--amber)}
+.card-toggle-hint{margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-strong);font-size:11px;font-weight:700;color:var(--amber);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.course-panel{border-color:rgba(245,158,11,.35)}
+.course-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.course-card{background:rgba(11,17,32,.7);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:14px 16px;cursor:pointer;transition:transform .2s,border-color .2s,background-color .2s;display:flex;flex-direction:column;gap:6px}
+.course-card:hover{border-color:var(--amber);transform:translateY(-2px)}
+.course-card.selected-course{border-color:var(--amber);background:rgba(245,158,11,.1)}
+.course-title{font-size:13px;font-weight:700;color:var(--text-main)}
+.course-count{font-size:26px;font-weight:800;color:var(--amber);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.course-sub{font-size:11px;font-weight:600;color:var(--text-muted)}
+.course-guest-list{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-strong);display:flex;flex-direction:column;gap:5px;max-height:210px;overflow-y:auto}
+.course-guest-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px}
+.course-guest-name{font-weight:700;color:var(--text-main);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.course-guest-meta{font-size:11px;font-weight:600;color:var(--text-muted);flex-shrink:0}
+.floors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.floor-card{background:rgba(11,17,32,.7);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:16px 18px;display:flex;flex-direction:column;gap:6px;transition:transform .2s}
+.floor-card:hover{transform:translateY(-2px)}
+.floor-name{font-size:13px;font-weight:700;color:var(--indigo)}
+.floor-total{font-size:28px;font-weight:800;color:var(--text-main);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.floor-total span{font-size:13px;font-weight:600;color:var(--text-muted)}
+.table-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab-btn{padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg-subtle);color:var(--text-muted);border:1px solid transparent}
+.tab-btn:hover{color:var(--text-main)}
+.tab-btn.active{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.4)}
+.search-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-input{width:220px!important;padding:7px 12px!important;font-size:12px!important}
+.table-wrap{overflow-x:auto;max-height:460px;margin-top:12px;border:1px solid var(--border);border-radius:var(--radius-md)}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+thead th{position:sticky;top:0;z-index:10;background:rgba(30,41,59,.92);backdrop-filter:blur(8px);color:var(--text-muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:11px 14px;border-bottom:1px solid var(--border)}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{transition:background-color .12s}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--bg-subtle)}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.pill-sky{background:var(--sky-soft);color:var(--sky)}.pill-rose{background:var(--rose-soft);color:var(--rose)}.pill-amber{background:var(--amber-soft);color:var(--amber)}.pill-emerald{background:var(--emerald-soft);color:var(--emerald)}.pill-indigo{background:var(--indigo-soft);color:var(--indigo)}.pill-muted{background:var(--bg-subtle);color:var(--text-muted)}
+.outlook-panel{border-color:rgba(56,189,248,.35)}
+.outlook-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.outlook-grid{grid-template-columns:1fr}}
+.outlook-col{display:flex;flex-direction:column;gap:12px}
+.email-meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.email-meta-grid{grid-template-columns:1fr}}
+.tag-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tag-chip{padding:4px 10px;border-radius:999px;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-weight:700;background:var(--sky-soft);color:var(--sky);border:1px solid rgba(56,189,248,.35)}
+.tag-chip:hover{background:rgba(56,189,248,.28);border-color:var(--sky)}
+.template-editor{min-height:210px;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;font-size:13px;line-height:1.6}
+.preview-box{background:var(--bg-input);border:1px solid var(--border-strong);border-radius:var(--radius-md);padding:14px;display:flex;flex-direction:column;gap:10px;height:100%}
+.preview-subject{padding:8px 11px;border-radius:var(--radius-sm);background:var(--bg-subtle);border:1px solid var(--border);font-size:13px;font-weight:700;color:var(--text-main)}
+.preview-body{flex:1;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.65;color:var(--text-main);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans",Meiryo,sans-serif;min-height:190px;max-height:310px;overflow-y:auto;padding:10px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-md)}
+.btn-sky{background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;border-color:#0284c7;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.btn-sky:hover{opacity:.92}
+.btn-gmail{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;border-color:#dc2626;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.btn-gmail:hover{opacity:.92}
+.btn-gmail-test{background:var(--rose-soft);color:var(--rose);border-color:rgba(251,113,133,.45)}
+.btn-gmail-test:hover{border-color:var(--rose)}
+.btn-test{background:var(--emerald-soft);color:var(--emerald);border-color:rgba(52,211,153,.45)}
+.btn-test:hover{border-color:var(--emerald)}
+.btn-classic{background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;border-color:#1d4ed8;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.classic-note{flex-basis:100%;font-size:11px;color:var(--text-muted)}
+.manual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.manual-group{margin-top:18px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.manual-group h3{font-size:13px;font-weight:800;color:var(--sky);margin-bottom:10px}
+input[type="date"]{width:100%;padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-input);color:var(--text-main);font-size:13px;font-weight:600;color-scheme:dark}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 
-  <!-- Top Navigation Bar -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-badge">4–8F</div>
-        <div>
-          <h1>Hotel Front Desk Quick Counter</h1>
-          <p>Drop Excel (.xlsx / .xls / .csv) or Copy-Paste • Stay • Male/Female • Sauna Courses • Nap • 4F–8F</p>
-        </div>
-      </div>
-      <div class="btn-group">
-        <button id="jumpOutlookBtn" type="button" class="btn-primary">Gmail / Outlook 日報メール ▾</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">4–8F</div>
+      <div>
+        <h1>Hotel Front Desk Quick Counter</h1>
+        <p>Drop Excel (.xlsx / .xls / .csv) or Copy-Paste • Stay • Male/Female • Sauna Courses • Nap • 4F–8F</p>
       </div>
     </div>
-  </header>
+    <div class="btn-group">
+      <button id="jumpOutlookBtn" type="button" class="btn-primary">Gmail / Outlook 日報メール ▾</button>
+    </div>
+  </div>
+</header>
 
-  <main class="container">
+<main class="container">
 
-    <!-- Step 1: Drop Excel File OR Paste Excel Area -->
-    <section class="card">
+  <section class="card">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">1. Drop Excel File or Paste Data</h2>
+        <p class="section-sub">100% local in your browser — no guest data ever leaves your computer.</p>
+      </div>
+      <div class="btn-group">
+        <button id="sampleBtn" type="button" class="btn-primary">Load Sample Data</button>
+        <button id="clearBtn" type="button">Clear</button>
+      </div>
+    </div>
+
+    <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel or CSV file here">
+      <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel or CSV File" />
+      <div class="drop-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+      </div>
+      <div class="drop-title">Drag &amp; drop your Excel file (.xlsx, .xls, .csv) anywhere here</div>
+      <div class="drop-sub">Automatically reads the first worksheet and decodes Japanese UTF-8 / Shift-JIS headers</div>
+      <div style="margin-top: 4px;">
+        <span class="file-picker-btn btn-solid">Choose Excel / CSV File</span>
+      </div>
+      <div id="loadedFileBadge" class="file-badge hidden"></div>
+    </div>
+
+    <div class="divider-label">OR PASTE COPIED EXCEL CELLS (CTRL+C → CTRL+V)</div>
+
+    <textarea id="pasteInput" placeholder="Paste Excel cells here... (e.g., ユニットナンバー / 氏名 / 性別 / 利用区分 / プラン名称)"></textarea>
+    <div id="statusBanner" class="status-banner hidden"></div>
+  </section>
+
+  <section id="selectorSection" class="card hidden">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">2. Scanned Columns</h2>
+        <p id="headerModeNote" class="section-sub">Auto-detected from your data. Change below if needed.</p>
+      </div>
+    </div>
+
+    <div class="selectors-grid">
+      <div class="field">
+        <label for="unitColSelect">Unit Number (ユニットナンバー)</label>
+        <select id="unitColSelect"></select>
+      </div>
+      <div class="field">
+        <label for="nameColSelect">Guest Name (氏名 / 顧客名)</label>
+        <select id="nameColSelect"></select>
+      </div>
+      <div class="field">
+        <label for="genderColSelect">Gender (性別)</label>
+        <select id="genderColSelect"></select>
+      </div>
+      <div class="field">
+        <label for="saunaColSelect">Usage Type (利用区分)</label>
+        <select id="saunaColSelect"></select>
+      </div>
+      <div class="field">
+        <label for="planColSelect">Plan Name (プラン名称)</label>
+        <select id="planColSelect"></select>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultsSection" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
+
+    <div id="overallCards" class="metrics-grid"></div>
+
+    <div id="saunaCoursePanel" class="course-panel hidden">
       <div class="section-header">
         <div>
-          <h2 class="section-title">1. Drop Excel File or Paste Data</h2>
-          <p class="section-sub">100% local in your browser — no guest data ever leaves your computer.</p>
+          <h2 class="section-title c-amber">Sauna / Shower Courses &amp; Guest Names (クイックコース • 1時間コース • 3時間コース)</h2>
+          <p class="section-sub">Shows guest names and counts for クイックコース, 1時間コース (１時間コース), and 3時間コース (３時間コース) from プラン名称 (スタンダードプラン ignored). Click a card to filter table.</p>
         </div>
         <div class="btn-group">
-          <button id="sampleBtn" type="button" class="btn-primary">Load Sample Data</button>
-          <button id="clearBtn" type="button">Clear</button>
+          <button id="copySaunaListBtn" type="button" class="btn-primary">Copy Sauna List</button>
+          <button id="closeCoursePanelBtn" type="button">Hide Courses ▲</button>
         </div>
       </div>
+      <div id="courseCards" class="course-grid"></div>
+    </div>
 
-      <!-- Drag & Drop / File Picker Zone -->
-      <div id="dropZone" class="drop-zone" aria-label="Drop or select Excel or CSV file here">
-        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" class="file-overlay-input" aria-label="Choose Excel or CSV File" />
-        <div class="drop-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-        </div>
-        <div class="drop-title">Drag &amp; drop your Excel file (.xlsx, .xls, .csv) anywhere here</div>
-        <div class="drop-sub">Automatically reads the first worksheet and decodes Japanese UTF-8 / Shift-JIS headers</div>
-        <div style="margin-top: 4px;">
-          <span class="file-picker-btn btn-solid">Choose Excel / CSV File</span>
-        </div>
-        <div id="loadedFileBadge" class="file-badge hidden"></div>
-      </div>
-
-      <div class="divider-label">OR PASTE COPIED EXCEL CELLS (CTRL+C → CTRL+V)</div>
-
-      <textarea id="pasteInput" placeholder="Paste Excel cells here... (e.g., ユニットナンバー / 氏名 / 性別 / 利用区分 / プラン名称)"></textarea>
-      <div id="statusBanner" class="status-banner hidden"></div>
-    </section>
-
-    <!-- Step 2: 5 Scanned Column Selectors -->
-    <section id="selectorSection" class="card hidden">
+    <div class="card">
       <div class="section-header">
         <div>
-          <h2 class="section-title">2. Scanned Columns</h2>
-          <p id="headerModeNote" class="section-sub">Auto-detected from your data. Change below if needed.</p>
+          <h2 class="section-title">Stay Guests Floor Breakdown (4F / 6F / 7F / 8F)</h2>
+          <p class="section-sub">Overnight Stay guests only (excludes Nap &amp; Sauna/Shower) • 4xx → 4F • 6xx → 6F • 7xx → 7F • 8xx → 8F</p>
+        </div>
+        <button id="copyReportBtn" type="button" class="btn-primary">Copy Summary</button>
+      </div>
+      <div id="floorCards" class="floors-grid"></div>
+    </div>
+
+    <div id="manualSection" class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">日報の入力項目 (Manual Inputs)</h2>
+          <p class="section-sub">ここに数字を入力すると、下の日報メールに自動で反映されます。宿泊・仮眠・サウナの人数と稼働率はExcelから自動計算されます。</p>
+        </div>
+      </div>
+      <div class="manual-grid">
+        <div class="field"><label for="mDate">売上日</label><input type="date" id="mDate" /></div>
+        <div class="field"><label for="mSales">売上（円）</label><input type="text" id="mSales" inputmode="numeric" placeholder="例: 1250000" /></div>
+      </div>
+      <div class="manual-group">
+      <div class="manual-grid">
+        <div class="field"><label for="mRooms">総室数（室）</label><input type="text" id="mRooms" value="416" inputmode="numeric" /></div>
+        <div class="field"><label for="mRoomsM">男性フロア室数（室）</label><input type="text" id="mRoomsM" value="327" inputmode="numeric" /></div>
+        <div class="field"><label for="mRoomsF">女性フロア室数（室）</label><input type="text" id="mRoomsF" value="89" inputmode="numeric" /></div>
+      </div>
+      </div>
+      <div class="manual-group">
+        <h3>自社動線 / NS</h3>
+        <div class="manual-grid">
+          <div class="field"><label for="mJisha">自社動線（人）</label><input type="text" id="mJisha" inputmode="numeric" placeholder="例: 12" /></div>
+          <div class="field"><label for="mNS">NS（人）</label><input type="text" id="mNS" inputmode="numeric" placeholder="例: 5" /></div>
+          <div class="field"><label for="mNSPre">NSのうち事前決済（人）</label><input type="text" id="mNSPre" inputmode="numeric" placeholder="例: 2" /></div>
+        </div>
+      </div>
+      <div class="manual-group">
+        <h3>客単価</h3>
+        <div class="manual-grid">
+          <div class="field"><label for="mArpu">客単価（円）</label><input type="text" id="mArpu" inputmode="numeric" placeholder="例: 6500" /></div>
+          <div class="field"><label for="mArpuStay">宿泊の客単価（円）</label><input type="text" id="mArpuStay" inputmode="numeric" placeholder="例: 7200" /></div>
+        </div>
+      </div>
+      <div class="manual-group">
+        <h3>差異（空欄は ±０）</h3>
+        <div class="manual-grid">
+          <div class="field"><label for="mCash">現金差異</label><input type="text" id="mCash" placeholder="例: -500 / 300" /></div>
+          <div class="field"><label for="mCredit">クレジット差異</label><input type="text" id="mCredit" placeholder="例: 0" /></div>
+          <div class="field"><label for="mEmoney">eマネー差異</label><input type="text" id="mEmoney" placeholder="例: 0" /></div>
+        </div>
+      </div>
+      <div class="manual-group">
+        <div class="manual-grid">
+          <div class="field"><label for="mRemarks">報告事項</label><input type="text" id="mRemarks" value="特に異常無し" /></div>
+          <div class="field"><label for="mName">名前</label><input type="text" id="mName" placeholder="担当者名" /></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="outlookSection" class="outlook-panel">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title c-sky">Gmail / Outlook 日報メール作成 &amp; テスト送信 (Japanese Daily Report)</h2>
+          <p class="section-sub">テンプレートと送信先を自動保存します。Excelを読み込むと人数が自動反映され、GmailまたはOutlookでワンクリック作成できます。</p>
+        </div>
+        <div class="btn-group">
+          <button id="resetTemplateBtn" type="button">デフォルトに戻す (Reset Template)</button>
         </div>
       </div>
 
-      <div class="selectors-grid">
-        <div class="field">
-          <label for="unitColSelect">Unit Number (ユニットナンバー)</label>
-          <select id="unitColSelect"></select>
-        </div>
-        <div class="field">
-          <label for="nameColSelect">Guest Name (氏名 / 顧客名)</label>
-          <select id="nameColSelect"></select>
-        </div>
-        <div class="field">
-          <label for="genderColSelect">Gender (性別)</label>
-          <select id="genderColSelect"></select>
-        </div>
-        <div class="field">
-          <label for="saunaColSelect">Usage Type (利用区分)</label>
-          <select id="saunaColSelect"></select>
-        </div>
-        <div class="field">
-          <label for="planColSelect">Plan Name (プラン名称)</label>
-          <select id="planColSelect"></select>
-        </div>
-      </div>
-    </section>
-
-    <!-- Step 3: Live Results -->
-    <section id="resultsSection" class="hidden" style="display: flex; flex-direction: column; gap: 20px;">
-
-      <!-- Top 4 Summary Cards: Stay Guests, Male/Female (All), Sauna/Shower (Clickable), Nap Guests -->
-      <div id="overallCards" class="metrics-grid"></div>
-
-      <!-- Expandable Sauna Course & Guest Names Breakdown Panel -->
-      <div id="saunaCoursePanel" class="course-panel hidden">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title c-amber">Sauna / Shower Courses &amp; Guest Names (クイックコース • 1時間コース • 3時間コース)</h2>
-            <p class="section-sub">Shows guest names and counts for クイックコース, 1時間コース (１時間コース), and 3時間コース (３時間コース) from プラン名称 (スタンダードプラン ignored). Click a card to filter table.</p>
-          </div>
-          <div class="btn-group">
-            <button id="copySaunaListBtn" type="button" class="btn-primary">Copy Sauna List</button>
-            <button id="closeCoursePanelBtn" type="button">Hide Courses ▲</button>
-          </div>
-        </div>
-        <div id="courseCards" class="course-grid"></div>
-      </div>
-
-      <!-- Floor Breakdown Cards (4F, 6F, 7F, 8F - Stay Guests Only: Floor Name & People Count ONLY) -->
-      <div class="card">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">Stay Guests Floor Breakdown (4F / 6F / 7F / 8F)</h2>
-            <p class="section-sub">Overnight Stay guests only (excludes Nap &amp; Sauna/Shower) • 4xx → 4F • 6xx → 6F • 7xx → 7F • 8xx → 8F</p>
-          </div>
-          <button id="copyReportBtn" type="button" class="btn-primary">Copy Summary</button>
-        </div>
-        <div id="floorCards" class="floors-grid"></div>
-      <!-- Step 4: Gmail & Outlook Japanese Daily Report Email Generator & Tester -->
-      <div id="outlookSection" class="outlook-panel">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title c-sky">Gmail / Outlook 日報メール作成 &amp; テスト送信 (Japanese Daily Report)</h2>
-            <p class="section-sub">テンプレートと送信先を自動保存します。Excelを読み込むと人数が自動反映され、GmailまたはOutlookでワンクリック作成できます。</p>
-          </div>
-          <div class="btn-group">
-            <button id="resetTemplateBtn" type="button">デフォルトに戻す (Reset Template)</button>
-          </div>
-        </div>
-
-        <div class="outlook-grid">
-          <!-- Left Column: Recipient, Subject & Editable Template -->
-          <div class="outlook-col">
-            <div class="email-meta-grid">
-              <div class="field">
-                <label for="emailToInput">宛先 / テスト送信先 (To Email)</label>
-                <input type="text" id="emailToInput" placeholder="example@gmail.com / example@hotel.co.jp" />
-              </div>
-              <div class="field">
-                <label for="emailCcInput">CC (任意 / Optional)</label>
-                <input type="text" id="emailCcInput" placeholder="manager@hotel.co.jp" />
-              </div>
-            </div>
-
+      <div class="outlook-grid">
+        <div class="outlook-col">
+          <div class="email-meta-grid">
             <div class="field">
-              <label for="emailSubjectInput">件名テンプレート (Subject)</label>
-              <input type="text" id="emailSubjectInput" />
+              <label for="emailToInput">宛先 / テスト送信先 (To Email)</label>
+              <input type="text" id="emailToInput" placeholder="example@gmail.com / example@hotel.co.jp" />
             </div>
-
             <div class="field">
-              <label>自動挿入タグ (クリックで本文テンプレートに挿入)</label>
-              <div id="tagChipsContainer" class="tag-chips"></div>
-            </div>
-
-            <div class="field">
-              <label for="emailTemplateInput">メール本文テンプレート (ご自身の定型文を貼り付けて編集できます)</label>
-              <textarea id="emailTemplateInput" class="template-editor" placeholder="ここに毎日の定型メール本文を入力してください..."></textarea>
+              <label for="emailCcInput">CC (任意 / Optional)</label>
+              <input type="text" id="emailCcInput" placeholder="manager@hotel.co.jp" />
             </div>
           </div>
 
-          <!-- Right Column: Live Rendered Email Preview & Send Buttons -->
-          <div class="outlook-col">
-            <div class="preview-box">
-              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 12px; font-weight: 700; color: var(--sky);">送信プレビュー (Live Rendered Email)</span>
-                <span id="mailtoLengthNote" style="font-size: 11px; color: var(--text-muted);"></span>
-              </div>
+          <div class="field">
+            <label for="emailSubjectInput">件名テンプレート (Subject)</label>
+            <input type="text" id="emailSubjectInput" />
+          </div>
 
-              <div class="preview-subject" id="emailPreviewSubject"></div>
-              <div class="preview-body" id="emailPreviewBody"></div>
+          <div class="field">
+            <label>自動挿入タグ (クリックで本文テンプレートに挿入)</label>
+            <div id="tagChipsContainer" class="tag-chips"></div>
+          </div>
 
-              <div class="btn-group" style="margin-top: 4px;">
-                <button id="openGmailBtn" type="button" class="btn-gmail">Gmailで作成 (Open in Gmail)</button>
-                <button id="openOutlookBtn" type="button" class="btn-sky">Outlookで作成 (Open in Outlook)</button>
-                <button id="sendTestGmailBtn" type="button" class="btn-gmail-test">Gmailでテスト送信 (Test in Gmail)</button>
-                <button id="sendTestOutlookBtn" type="button" class="btn-test">Outlookでテスト送信 (Test in Outlook)</button>
-                <button id="copyEmailBodyBtn" type="button" class="btn-primary">本文をコピー (Copy Body)</button>
-                <button id="copyEmailAllBtn" type="button">件名＋本文をコピー</button>
-              </div>
+          <div class="field">
+            <label for="emailTemplateInput">メール本文テンプレート (ご自身の定型文を貼り付けて編集できます)</label>
+            <textarea id="emailTemplateInput" class="template-editor" placeholder="ここに毎日の定型メール本文を入力してください..."></textarea>
+          </div>
+        </div>
+
+        <div class="outlook-col">
+          <div class="preview-box">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+              <span style="font-size: 12px; font-weight: 700; color: var(--sky);">送信プレビュー (Live Rendered Email)</span>
+              <span id="mailtoLengthNote" style="font-size: 11px; color: var(--text-muted);"></span>
+            </div>
+
+            <div class="preview-subject" id="emailPreviewSubject"></div>
+            <div class="preview-body" id="emailPreviewBody"></div>
+
+            <div class="btn-group" style="margin-top: 4px;">
+              <button id="openGmailBtn" type="button" class="btn-gmail">Gmailで作成 (Open in Gmail)</button>
+              <button id="openOutlookBtn" type="button" class="btn-sky">Outlookで作成 (Open in Outlook)</button>
+              <button id="sendTestGmailBtn" type="button" class="btn-gmail-test">Gmailでテスト送信 (Test in Gmail)</button>
+              <button id="sendTestOutlookBtn" type="button" class="btn-test">Outlookでテスト送信 (Test in Outlook)</button>
+              <button id="copyEmailBodyBtn" type="button" class="btn-primary">本文をコピー (Copy Body)</button>
+              <button id="copyEmailAllBtn" type="button">件名＋本文をコピー</button>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- 8-Column Verification Table -->
-      <div class="card">
-        <div class="table-toolbar">
-          <div id="filterTabs" class="tabs"></div>
-          <div class="search-wrap">
-            <input type="text" id="searchInput" class="search-input" placeholder="Search name, unit, plan..." />
-            <span id="rowCountLabel" class="section-sub"></span>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Status</th>
-                <th>Floor</th>
-                <th>Unit Number</th>
-                <th>Guest Name</th>
-                <th>Gender</th>
-                <th>Sauna Course / Plan</th>
-                <th>利用区分</th>
-              </tr>
-            </thead>
-            <tbody id="tableBody"></tbody>
-          </table>
+    <div class="card">
+      <div class="table-toolbar">
+        <div id="filterTabs" class="tabs"></div>
+        <div class="search-wrap">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search name, unit, plan..." />
+          <span id="rowCountLabel" class="section-sub"></span>
         </div>
       </div>
 
-    </section>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Status</th>
+              <th>Floor</th>
+              <th>Unit Number</th>
+              <th>Guest Name</th>
+              <th>Gender</th>
+              <th>Sauna Course / Plan</th>
+              <th>利用区分</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
 
-  </main>
+  </section>
 
-  <script>
-    /**
-     * Hotel Guest & Floor Counter
-     * - Supports direct drag-and-drop / file picker for .xlsx, .xls, and .csv files.
-     * - Decodes .csv files using UTF-8 with automatic Shift-JIS fallback for Japanese text.
-     * - Parses Excel copy-paste TSV/CSV including quoted multi-line cells.
-     * - Normalizes full-width characters (０-９, Ａ-Ｚ) to half-width.
-     * - Separates Stay Guests, Nap Guests (仮眠/デイユース), and Sauna/Shower Guests via 利用区分.
-     * - Extracts Sauna/Shower courses & hours from プラン名称 with clickable card breakdown.
-     * - Floor Breakdown (4F, 6F, 7F, 8F) counts ONLY Stay guests and displays strictly floor name + people count.
-     */
+</main>
 
-    let headers = [];
-    let rows = [];
-    let activeFilter = 'ALL';
-    let activeCourseFilter = 'ALL';
-    let isCoursePanelOpen = true;
-    let summaryReportText = '';
-    let saunaRosterText = '';
-    let latestReportTokens = {};
-    let renderedEmailSubject = '';
-    let renderedEmailBody = '';
+<script>
+let headers = [];
+let rows = [];
+let activeFilter = 'ALL';
+let activeCourseFilter = 'ALL';
+let isCoursePanelOpen = true;
+let summaryReportText = '';
+let saunaRosterText = '';
+let latestReportTokens = {};
+let renderedEmailSubject = '';
+let renderedEmailBody = '';
 
-    const STORAGE_KEYS = {
-      to: 'hotel_counter_outlook_to_v1',
-      cc: 'hotel_counter_outlook_cc_v1',
-      subject: 'hotel_counter_outlook_subject_v1',
-      body: 'hotel_counter_outlook_body_v1'
-    };
+const STORAGE_KEYS = {
+  to: 'hotel_counter_outlook_to_v1',
+  cc: 'hotel_counter_outlook_cc_v1',
+  subject: 'hotel_counter_outlook_subject_v2',
+  body: 'hotel_counter_outlook_body_v3'
+};
 
-    const DEFAULT_SUBJECT_TEMPLATE = '【日報】{DATE} 宿泊・サウナ利用人数報告';
-    const DEFAULT_BODY_TEMPLATE = [
-      'お疲れ様です。',
-      '{DATE} の利用人数をご報告いたします。',
-      '',
-      '■ 宿泊人数合計：{STAY}名（男性：{STAY_MALE}名 / 女性：{STAY_FEMALE}名）',
-      '・4F：{4F}名',
-      '・6F：{6F}名',
-      '・7F：{7F}名',
-      '・8F：{8F}名',
-      '',
-      '■ 仮眠（デイユース）：{NAP}名',
-      '',
-      '■ サウナ・シャワー合計：{SAUNA}名',
-      '・クイックコース：{QUICK}名',
-      '・1時間コース：{1H}名',
-      '・3時間コース：{3H}名',
-      '{SAUNA_NAMES}',
-      '',
-      '■ 全体合計（有効）：{TOTAL}名（男性：{MALE}名 / 女性：{FEMALE}名）',
-      '',
-      'よろしくお願いいたします。'
-    ].join('\n');
+const DEFAULT_SUBJECT_TEMPLATE = '{DATE_SLASH}　新宿区役所前　売上日報';
+const DEFAULT_BODY_TEMPLATE = [
+  '{DATE_SLASH}　新宿区役所前　売上日報',
+  '',
+  '売上：{SALES}円',
+  '利用人数：{TOTAL}人',
+  '',
+  '内訳',
+  '宿泊：{STAY}人/{ROOMS}室（男性　{STAY_MALE}/{ROOMS_M}室、女性{STAY_FEMALE}/{ROOMS_F}室）',
+  '※稼働率：{OCC}％（男性{OCC_MALE}％、女性{OCC_FEMALE}％）',
+  '※自社動線比率{JISHA}人　{JISHA_PCT}％',
+  '仮眠{NAP}人（男性のみ）',
+  'サウナ・シャワ：{SAUNA}人（男性のみ）',
+  '（30分コース{QUICK}人、1時間コース{1H}人、3時間コース{3H}人）',
+  'NS：{NS}人（内事前決済{NS_PRE}人）',
+  '客単価{ARPU}円（宿泊{ARPU_STAY}円）',
+  '現金差異：{DIFF_CASH}',
+  'クレジット差異：{DIFF_CREDIT}',
+  'eマネー差異：{DIFF_EMONEY}',
+  '',
+  '報告事項：{REMARKS}',
+  '',
+  '名前：{NAME}',
+  '',
+  'ーーー',
+  '新宿区役所前カプセルホテル',
+  'Shinjuku Kuyakusho-mae Capsule Hotel',
+  '',
+  '東京都新宿区歌舞伎町1-2-5 東陽ビル3F',
+  'Toyo Building 3F, 1-2-5 Kabukicho, Shinjuku-ku, Tokyo',
+  'Map: https://maps.app.goo.gl/QkfowutgQLWcBEZq6',
+  '',
+  'Email: shinjuku@capsuleinn.com',
+  'URL: https://capsuleinn.com/shinjuku/',
+  'FAQ: https://capsuleinn.com/shinjuku/faq/',
+  'ーーー'
+].join('\n');
 
-    const TEMPLATE_TAGS = [
-      { tag: '{DATE}', desc: '今日の日付' },
-      { tag: '{STAY}', desc: '宿泊合計' },
-      { tag: '{STAY_MALE}', desc: '宿泊(男)' },
-      { tag: '{STAY_FEMALE}', desc: '宿泊(女)' },
-      { tag: '{4F}', desc: '4F人数' },
-      { tag: '{6F}', desc: '6F人数' },
-      { tag: '{7F}', desc: '7F人数' },
-      { tag: '{8F}', desc: '8F人数' },
-      { tag: '{NAP}', desc: '仮眠人数' },
-      { tag: '{SAUNA}', desc: 'サウナ合計' },
-      { tag: '{QUICK}', desc: 'クイック' },
-      { tag: '{1H}', desc: '1時間' },
-      { tag: '{3H}', desc: '3時間' },
-      { tag: '{SAUNA_NAMES}', desc: 'サウナ利用者名' },
-      { tag: '{MALE}', desc: '全体男性' },
-      { tag: '{FEMALE}', desc: '全体女性' },
-      { tag: '{TOTAL}', desc: '全体合計' }
-    ];
+const TEMPLATE_TAGS = [
+  { tag: '{DATE}', desc: '今日の日付' },
+  { tag: '{STAY}', desc: '宿泊合計' },
+  { tag: '{STAY_MALE}', desc: '宿泊(男)' },
+  { tag: '{STAY_FEMALE}', desc: '宿泊(女)' },
+  { tag: '{4F}', desc: '4F人数' },
+  { tag: '{6F}', desc: '6F人数' },
+  { tag: '{7F}', desc: '7F人数' },
+  { tag: '{8F}', desc: '8F人数' },
+  { tag: '{NAP}', desc: '仮眠人数' },
+  { tag: '{SAUNA}', desc: 'サウナ合計' },
+  { tag: '{QUICK}', desc: 'クイック' },
+  { tag: '{1H}', desc: '1時間' },
+  { tag: '{3H}', desc: '3時間' },
+  { tag: '{SAUNA_NAMES}', desc: 'サウナ利用者名' },
+  { tag: '{MALE}', desc: '全体男性' },
+  { tag: '{FEMALE}', desc: '全体女性' },
+  { tag: '{TOTAL}', desc: '全体合計' },
+  { tag: '{ROOMS}', desc: '総室数' },
+  { tag: '{ROOMS_M}', desc: '男性室数' },
+  { tag: '{ROOMS_F}', desc: '女性室数' },
+  { tag: '{OCC}', desc: '稼働率' },
+  { tag: '{OCC_MALE}', desc: '男性稼働率' },
+  { tag: '{OCC_FEMALE}', desc: '女性稼働率' },
+  { tag: '{JISHA}', desc: '自社動線人数' },
+  { tag: '{JISHA_PCT}', desc: '自社動線比率' },
+  { tag: '{NS}', desc: 'NS人数' },
+  { tag: '{NS_PRE}', desc: 'NS事前決済' },
+  { tag: '{ARPU}', desc: '客単価' },
+  { tag: '{ARPU_STAY}', desc: '宿泊客単価' },
+  { tag: '{DIFF_CASH}', desc: '現金差異' },
+  { tag: '{DIFF_CREDIT}', desc: 'クレジット差異' },
+  { tag: '{DIFF_EMONEY}', desc: 'eマネー差異' },
+  { tag: '{NAME}', desc: '名前' },
+  { tag: '{DATE_SLASH}', desc: '売上日' },
+  { tag: '{SALES}', desc: '売上' },
+  { tag: '{REMARKS}', desc: '報告事項' }
+];
 
-    // DOM Elements
-    const dropZone = document.getElementById('dropZone');
-    const excelFileInput = document.getElementById('excelFileInput');
-    const loadedFileBadge = document.getElementById('loadedFileBadge');
-    const pasteInput = document.getElementById('pasteInput');
-    const sampleBtn = document.getElementById('sampleBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const statusBanner = document.getElementById('statusBanner');
-    const selectorSection = document.getElementById('selectorSection');
-    const headerModeNote = document.getElementById('headerModeNote');
-    const resultsSection = document.getElementById('resultsSection');
+const dropZone = document.getElementById('dropZone');
+const excelFileInput = document.getElementById('excelFileInput');
+const loadedFileBadge = document.getElementById('loadedFileBadge');
+const pasteInput = document.getElementById('pasteInput');
+const sampleBtn = document.getElementById('sampleBtn');
+const clearBtn = document.getElementById('clearBtn');
+const statusBanner = document.getElementById('statusBanner');
+const selectorSection = document.getElementById('selectorSection');
+const headerModeNote = document.getElementById('headerModeNote');
+const resultsSection = document.getElementById('resultsSection');
 
-    const unitColSelect = document.getElementById('unitColSelect');
-    const nameColSelect = document.getElementById('nameColSelect');
-    const genderColSelect = document.getElementById('genderColSelect');
-    const saunaColSelect = document.getElementById('saunaColSelect');
-    const planColSelect = document.getElementById('planColSelect');
+const unitColSelect = document.getElementById('unitColSelect');
+const nameColSelect = document.getElementById('nameColSelect');
+const genderColSelect = document.getElementById('genderColSelect');
+const saunaColSelect = document.getElementById('saunaColSelect');
+const planColSelect = document.getElementById('planColSelect');
 
-    const overallCards = document.getElementById('overallCards');
-    const saunaCoursePanel = document.getElementById('saunaCoursePanel');
-    const copySaunaListBtn = document.getElementById('copySaunaListBtn');
-    const closeCoursePanelBtn = document.getElementById('closeCoursePanelBtn');
-    const courseCards = document.getElementById('courseCards');
-    const floorCards = document.getElementById('floorCards');
-    const filterTabs = document.getElementById('filterTabs');
-    const searchInput = document.getElementById('searchInput');
-    const tableBody = document.getElementById('tableBody');
-    const rowCountLabel = document.getElementById('rowCountLabel');
-    const copyReportBtn = document.getElementById('copyReportBtn');
+const overallCards = document.getElementById('overallCards');
+const saunaCoursePanel = document.getElementById('saunaCoursePanel');
+const copySaunaListBtn = document.getElementById('copySaunaListBtn');
+const closeCoursePanelBtn = document.getElementById('closeCoursePanelBtn');
+const courseCards = document.getElementById('courseCards');
+const floorCards = document.getElementById('floorCards');
+const filterTabs = document.getElementById('filterTabs');
+const searchInput = document.getElementById('searchInput');
+const tableBody = document.getElementById('tableBody');
+const rowCountLabel = document.getElementById('rowCountLabel');
+const copyReportBtn = document.getElementById('copyReportBtn');
 
-    // Outlook Report DOM Elements
-    const jumpOutlookBtn = document.getElementById('jumpOutlookBtn');
-    const outlookSection = document.getElementById('outlookSection');
-    const resetTemplateBtn = document.getElementById('resetTemplateBtn');
-    const emailToInput = document.getElementById('emailToInput');
-    const emailCcInput = document.getElementById('emailCcInput');
-    const emailSubjectInput = document.getElementById('emailSubjectInput');
-    const tagChipsContainer = document.getElementById('tagChipsContainer');
-    const emailTemplateInput = document.getElementById('emailTemplateInput');
-    const mailtoLengthNote = document.getElementById('mailtoLengthNote');
-    const emailPreviewSubject = document.getElementById('emailPreviewSubject');
-    const emailPreviewBody = document.getElementById('emailPreviewBody');
-    const openGmailBtn = document.getElementById('openGmailBtn');
-    const openOutlookBtn = document.getElementById('openOutlookBtn');
-    const sendTestGmailBtn = document.getElementById('sendTestGmailBtn');
-    const sendTestOutlookBtn = document.getElementById('sendTestOutlookBtn');
-    const copyEmailBodyBtn = document.getElementById('copyEmailBodyBtn');
-    const copyEmailAllBtn = document.getElementById('copyEmailAllBtn');
+const jumpOutlookBtn = document.getElementById('jumpOutlookBtn');
+const outlookSection = document.getElementById('outlookSection');
+const resetTemplateBtn = document.getElementById('resetTemplateBtn');
+const emailToInput = document.getElementById('emailToInput');
+const emailCcInput = document.getElementById('emailCcInput');
+const emailSubjectInput = document.getElementById('emailSubjectInput');
+const tagChipsContainer = document.getElementById('tagChipsContainer');
+const emailTemplateInput = document.getElementById('emailTemplateInput');
+const mailtoLengthNote = document.getElementById('mailtoLengthNote');
+const emailPreviewSubject = document.getElementById('emailPreviewSubject');
+const emailPreviewBody = document.getElementById('emailPreviewBody');
+const openGmailBtn = document.getElementById('openGmailBtn');
+const openOutlookBtn = document.getElementById('openOutlookBtn');
+const sendTestGmailBtn = document.getElementById('sendTestGmailBtn');
+const sendTestOutlookBtn = document.getElementById('sendTestOutlookBtn');
+const copyEmailBodyBtn = document.getElementById('copyEmailBodyBtn');
+const copyEmailAllBtn = document.getElementById('copyEmailAllBtn');
 
-    /**
-     * Initialize saved Gmail & Outlook template settings and tag chips
-     */
-    function initOutlookPanel() {
-      try {
-        emailToInput.value = localStorage.getItem(STORAGE_KEYS.to) || '';
-        emailCcInput.value = localStorage.getItem(STORAGE_KEYS.cc) || '';
-        emailSubjectInput.value = localStorage.getItem(STORAGE_KEYS.subject) || DEFAULT_SUBJECT_TEMPLATE;
-        emailTemplateInput.value = localStorage.getItem(STORAGE_KEYS.body) || DEFAULT_BODY_TEMPLATE;
-      } catch (e) {
-        emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
-        emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
-      }
+function initOutlookPanel() {
+  try {
+    emailToInput.value = localStorage.getItem(STORAGE_KEYS.to) || '';
+    emailCcInput.value = localStorage.getItem(STORAGE_KEYS.cc) || '';
+    emailSubjectInput.value = localStorage.getItem(STORAGE_KEYS.subject) || DEFAULT_SUBJECT_TEMPLATE;
+    emailTemplateInput.value = localStorage.getItem(STORAGE_KEYS.body) || DEFAULT_BODY_TEMPLATE;
+  } catch (e) {
+    emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
+    emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
+  }
 
-      tagChipsContainer.innerHTML = TEMPLATE_TAGS.map(item =>
-        `<button type="button" class="tag-chip" data-tag="${item.tag}" title="${item.desc}を挿入">${item.tag} (${item.desc})</button>`
-      ).join('');
+  tagChipsContainer.innerHTML = TEMPLATE_TAGS.map(item =>
+    `<button type="button" class="tag-chip" data-tag="${item.tag}" title="${item.desc}を挿入">${item.tag} (${item.desc})</button>`
+  ).join('');
 
-      tagChipsContainer.querySelectorAll('.tag-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          const tag = chip.getAttribute('data-tag');
-          insertTagAtCursor(emailTemplateInput, tag);
-          saveOutlookSettings();
-          updateOutlookPreview();
-        });
-      });
-
-      [emailToInput, emailCcInput, emailSubjectInput, emailTemplateInput].forEach(el => {
-        el.addEventListener('input', () => {
-          saveOutlookSettings();
-          updateOutlookPreview();
-        });
-      });
-
-      resetTemplateBtn.addEventListener('click', () => {
-        emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
-        emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
-        saveOutlookSettings();
-        updateOutlookPreview();
-        showStatus('メールテンプレートをデフォルトに戻しました。', false);
-      });
-
-      jumpOutlookBtn.addEventListener('click', () => {
-        if (resultsSection.classList.contains('hidden')) {
-          showStatus('先にExcelファイルをドロップするか「Load Sample Data」を押してください。', true);
-          return;
-        }
-        outlookSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-
-      openGmailBtn.addEventListener('click', () => {
-        launchEmailCompose('gmail', false);
-      });
-
-      openOutlookBtn.addEventListener('click', () => {
-        launchEmailCompose('outlook', false);
-      });
-
-      sendTestGmailBtn.addEventListener('click', () => {
-        launchEmailCompose('gmail', true);
-      });
-
-      sendTestOutlookBtn.addEventListener('click', () => {
-        launchEmailCompose('outlook', true);
-      });
-
-      copyEmailBodyBtn.addEventListener('click', () => {
-        if (!renderedEmailBody) return;
-        copyTextToClipboard(renderedEmailBody, 'メール本文をコピーしました！Gmail・Outlookに貼り付けできます。');
-      });
-
-      copyEmailAllBtn.addEventListener('click', () => {
-        if (!renderedEmailBody) return;
-        const fullText = `件名: ${renderedEmailSubject}\n\n${renderedEmailBody}`;
-        copyTextToClipboard(fullText, '件名と本文をコピーしました！');
-      });
-    }
-
-    function saveOutlookSettings() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.to, emailToInput.value.trim());
-        localStorage.setItem(STORAGE_KEYS.cc, emailCcInput.value.trim());
-        localStorage.setItem(STORAGE_KEYS.subject, emailSubjectInput.value);
-        localStorage.setItem(STORAGE_KEYS.body, emailTemplateInput.value);
-      } catch (e) {
-        // Ignore storage quota errors in restricted modes
-      }
-    }
-
-    function insertTagAtCursor(textarea, tagText) {
-      const start = textarea.selectionStart ?? textarea.value.length;
-      const end = textarea.selectionEnd ?? textarea.value.length;
-      const before = textarea.value.substring(0, start);
-      const after = textarea.value.substring(end);
-      textarea.value = before + tagText + after;
-      textarea.focus();
-      textarea.selectionStart = textarea.selectionEnd = start + tagText.length;
-    }
-
-    function getJapaneseTodayString() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
-      const w = weekdays[now.getDay()];
-      return `${y}年${m}月${d}日(${w})`;
-    }
-
-    function applyTemplateTokens(templateStr, tokens) {
-      return String(templateStr || '').replace(/\{[A-Z0-9_]+\}/g, (match) => {
-        return Object.prototype.hasOwnProperty.call(tokens, match) ? tokens[match] : match;
-      });
-    }
-
-    function updateOutlookPreview() {
-      const tokens = latestReportTokens || {};
-      renderedEmailSubject = applyTemplateTokens(emailSubjectInput.value || DEFAULT_SUBJECT_TEMPLATE, tokens);
-      renderedEmailBody = applyTemplateTokens(emailTemplateInput.value || DEFAULT_BODY_TEMPLATE, tokens);
-
-      emailPreviewSubject.textContent = `件名: ${renderedEmailSubject}`;
-      emailPreviewBody.textContent = renderedEmailBody;
-
-      const testUrl = buildMailtoUrl(emailToInput.value.trim(), emailCcInput.value.trim(), renderedEmailSubject, renderedEmailBody);
-      if (testUrl.length > 1950) {
-        mailtoLengthNote.textContent = `長文注意 (${renderedEmailBody.length}文字) — Outlookで切れる場合はGmailまたは「本文をコピー」をご利用ください`;
-        mailtoLengthNote.style.color = 'var(--amber)';
-      } else {
-        mailtoLengthNote.textContent = `Gmail / Outlook 連携準備完了 (${renderedEmailBody.length}文字)`;
-        mailtoLengthNote.style.color = 'var(--emerald)';
-      }
-    }
-
-    function buildMailtoUrl(toAddr, ccAddr, subjectText, bodyText) {
-      const params = [];
-      if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
-      if (subjectText) params.push(`subject=${encodeURIComponent(subjectText)}`);
-      if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
-      const query = params.length > 0 ? `?${params.join('&')}` : '';
-      return `mailto:${encodeURIComponent(toAddr)}${query}`;
-    }
-
-    function buildGmailComposeUrl(toAddr, ccAddr, subjectText, bodyText) {
-      const params = ['view=cm', 'fs=1'];
-      if (toAddr) params.push(`to=${encodeURIComponent(toAddr)}`);
-      if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
-      if (subjectText) params.push(`su=${encodeURIComponent(subjectText)}`);
-      if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
-      return `https://mail.google.com/mail/?${params.join('&')}`;
-    }
-
-    function launchEmailCompose(provider, isTestMode) {
+  tagChipsContainer.querySelectorAll('.tag-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const tag = chip.getAttribute('data-tag');
+      insertTagAtCursor(emailTemplateInput, tag);
+      saveOutlookSettings();
       updateOutlookPreview();
-      const toAddr = emailToInput.value.trim();
-      const ccAddr = emailCcInput.value.trim();
+    });
+  });
 
-      if (isTestMode && !toAddr) {
-        emailToInput.focus();
-        showStatus('テスト送信先のメールアドレスを「宛先 / テスト送信先 (To Email)」に入力してください。', true);
-        return;
-      }
+  [emailToInput, emailCcInput, emailSubjectInput, emailTemplateInput].forEach(el => {
+    el.addEventListener('input', () => {
+      saveOutlookSettings();
+      updateOutlookPreview();
+    });
+  });
 
-      const finalSubject = isTestMode ? `【テスト】${renderedEmailSubject}` : renderedEmailSubject;
+  resetTemplateBtn.addEventListener('click', () => {
+    emailSubjectInput.value = DEFAULT_SUBJECT_TEMPLATE;
+    emailTemplateInput.value = DEFAULT_BODY_TEMPLATE;
+    saveOutlookSettings();
+    updateOutlookPreview();
+    showStatus('メールテンプレートをデフォルトに戻しました。', false);
+  });
 
-      // Copy body to clipboard automatically as a safety backup
-      try {
-        const helper = document.createElement('textarea');
-        helper.value = renderedEmailBody;
-        document.body.appendChild(helper);
-        helper.select();
-        document.execCommand('copy');
-        document.body.removeChild(helper);
-      } catch (e) {
-        // Ignore silent copy fallback failure
-      }
+  jumpOutlookBtn.addEventListener('click', () => {
+    if (resultsSection.classList.contains('hidden')) {
+      showStatus('先にExcelファイルをドロップするか「Load Sample Data」を押してください。', true);
+      return;
+    }
+    outlookSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
-      if (provider === 'gmail') {
-        const gmailUrl = buildGmailComposeUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
-        const win = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
-        if (!win) {
-          const anchor = document.createElement('a');
-          anchor.href = gmailUrl;
-          anchor.target = '_blank';
-          anchor.rel = 'noopener noreferrer';
-          anchor.style.display = 'none';
-          document.body.appendChild(anchor);
-          anchor.click();
-          document.body.removeChild(anchor);
-        }
+  openGmailBtn.addEventListener('click', () => { launchEmailCompose('gmail', false); });
+  openOutlookBtn.addEventListener('click', () => { launchEmailCompose('outlook', false); });
+  sendTestGmailBtn.addEventListener('click', () => { launchEmailCompose('gmail', true); });
+  sendTestOutlookBtn.addEventListener('click', () => { launchEmailCompose('outlook', true); });
 
-        if (isTestMode) {
-          showStatus(`Gmailのテストメール作成画面を開きました（宛先: ${toAddr}）。内容を確認して送信ボタンを押してください。`, false);
-        } else {
-          showStatus(
-            toAddr
-              ? `Gmailのメール作成画面を開きました（宛先: ${toAddr}）。`
-              : 'Gmailのメール作成画面を開きました（宛先が空欄のためGmail側で宛先を入力してください）。',
-            false
-          );
-        }
-        return;
-      }
+  copyEmailBodyBtn.addEventListener('click', () => {
+    if (!renderedEmailBody) return;
+    copyTextToClipboard(renderedEmailBody, 'メール本文をコピーしました！Gmail・Outlookに貼り付けできます。');
+  });
 
-      const mailtoHref = buildMailtoUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
+  copyEmailAllBtn.addEventListener('click', () => {
+    if (!renderedEmailBody) return;
+    const fullText = `件名: ${renderedEmailSubject}\n\n${renderedEmailBody}`;
+    copyTextToClipboard(fullText, '件名と本文をコピーしました！');
+  });
+}
+
+function saveOutlookSettings() {
+  try {
+    localStorage.setItem(STORAGE_KEYS.to, emailToInput.value.trim());
+    localStorage.setItem(STORAGE_KEYS.cc, emailCcInput.value.trim());
+    localStorage.setItem(STORAGE_KEYS.subject, emailSubjectInput.value);
+    localStorage.setItem(STORAGE_KEYS.body, emailTemplateInput.value);
+  } catch (e) {}
+}
+
+function insertTagAtCursor(textarea, tagText) {
+  const start = textarea.selectionStart ?? textarea.value.length;
+  const end = textarea.selectionEnd ?? textarea.value.length;
+  const before = textarea.value.substring(0, start);
+  const after = textarea.value.substring(end);
+  textarea.value = before + tagText + after;
+  textarea.focus();
+  textarea.selectionStart = textarea.selectionEnd = start + tagText.length;
+}
+
+function getJapaneseTodayString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+  const w = weekdays[now.getDay()];
+  return `${y}年${m}月${d}日(${w})`;
+}
+
+function applyTemplateTokens(templateStr, tokens) {
+  return String(templateStr || '').replace(/\{[A-Z0-9_]+\}/g, (match) => {
+    return Object.prototype.hasOwnProperty.call(tokens, match) ? tokens[match] : match;
+  });
+}
+
+function updateOutlookPreview() {
+  const tokens = latestReportTokens || {};
+  renderedEmailSubject = applyTemplateTokens(emailSubjectInput.value || DEFAULT_SUBJECT_TEMPLATE, tokens);
+  renderedEmailBody = applyTemplateTokens(emailTemplateInput.value || DEFAULT_BODY_TEMPLATE, tokens);
+
+  emailPreviewSubject.textContent = `件名: ${renderedEmailSubject}`;
+  emailPreviewBody.textContent = renderedEmailBody;
+
+  const testUrl = buildMailtoUrl(emailToInput.value.trim(), emailCcInput.value.trim(), renderedEmailSubject, renderedEmailBody);
+  if (testUrl.length > 1950) {
+    mailtoLengthNote.textContent = `長文注意 (${renderedEmailBody.length}文字) — Outlookで切れる場合はGmailまたは「本文をコピー」をご利用ください`;
+    mailtoLengthNote.style.color = 'var(--amber)';
+  } else {
+    mailtoLengthNote.textContent = `Gmail / Outlook 連携準備完了 (${renderedEmailBody.length}文字)`;
+    mailtoLengthNote.style.color = 'var(--emerald)';
+  }
+}
+
+function buildMailtoUrl(toAddr, ccAddr, subjectText, bodyText) {
+  const params = [];
+  if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
+  if (subjectText) params.push(`subject=${encodeURIComponent(subjectText)}`);
+  if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
+  const query = params.length > 0 ? `?${params.join('&')}` : '';
+  return `mailto:${encodeURIComponent(toAddr)}${query}`;
+}
+
+function buildGmailComposeUrl(toAddr, ccAddr, subjectText, bodyText) {
+  const params = ['view=cm', 'fs=1'];
+  if (toAddr) params.push(`to=${encodeURIComponent(toAddr)}`);
+  if (ccAddr) params.push(`cc=${encodeURIComponent(ccAddr)}`);
+  if (subjectText) params.push(`su=${encodeURIComponent(subjectText)}`);
+  if (bodyText) params.push(`body=${encodeURIComponent(bodyText)}`);
+  return `https://mail.google.com/mail/?${params.join('&')}`;
+}
+
+function launchEmailCompose(provider, isTestMode) {
+  updateOutlookPreview();
+  const toAddr = emailToInput.value.trim();
+  const ccAddr = emailCcInput.value.trim();
+
+  if (isTestMode && !toAddr) {
+    emailToInput.focus();
+    showStatus('テスト送信先のメールアドレスを「宛先 / テスト送信先 (To Email)」に入力してください。', true);
+    return;
+  }
+
+  const finalSubject = isTestMode ? `【テスト】${renderedEmailSubject}` : renderedEmailSubject;
+
+  try {
+    const helper = document.createElement('textarea');
+    helper.value = renderedEmailBody;
+    document.body.appendChild(helper);
+    helper.select();
+    document.execCommand('copy');
+    document.body.removeChild(helper);
+  } catch (e) {}
+
+  if (provider === 'gmail') {
+    const gmailUrl = buildGmailComposeUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
+    const win = window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
       const anchor = document.createElement('a');
-      anchor.href = mailtoHref;
+      anchor.href = gmailUrl;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener noreferrer';
       anchor.style.display = 'none';
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);
-
-      if (isTestMode) {
-        showStatus(`テストメール作成画面をOutlookで起動しました（宛先: ${toAddr}）。念のため本文もクリップボードにコピー済みです。`, false);
-      } else {
-        showStatus(
-          toAddr
-            ? `Outlookメール作成画面を起動しました（宛先: ${toAddr}）。`
-            : 'Outlookメール作成画面を起動しました（宛先が空欄のためOutlook側で宛先を選択してください）。',
-          false
-        );
-      }
     }
 
-    initOutlookPanel();
+    if (isTestMode) {
+      showStatus(`Gmailのテストメール作成画面を開きました（宛先: ${toAddr}）。内容を確認して送信ボタンを押してください。`, false);
+    } else {
+      showStatus(
+        toAddr
+          ? `Gmailのメール作成画面を開きました（宛先: ${toAddr}）。`
+          : 'Gmailのメール作成画面を開きました（宛先が空欄のためGmail側で宛先を入力してください）。',
+        false
+      );
+    }
+    return;
+  }
 
-    // Realistic Sample Data using exact Japanese Katakana/Kanji course names in プラン名称 and guest names in 氏名
-    const SAMPLE_DATA = [
-      "ユニットナンバー\t氏名\t性別\t利用区分\tプラン名称",
-      "401\t佐藤 健太\t男性\tサウナ利用\t1時間コース",
-      "405\t鈴木 美咲\t女性\t宿泊\tスタンダード宿泊プラン",
-      "412\t高橋 翔太\t男\tシャワー利用\tクイックコース",
-      "418\t田中 直樹\t男性\t仮眠\t仮眠3時間プラン",
-      "601\t伊藤 結衣\t女性\tサウナ・シャワー\t3時間コース",
-      "604\t渡辺 大輔\t男性\t宿泊\tスタンダード宿泊プラン",
-      "615\t山本 彩花\t女\t仮眠利用\t仮眠3時間プラン",
-      "618\t中村 拓海\tMale\tShower\tｸｲｯｸｺｰｽ",
-      "622\t小林 誠\t男性\tサウナ利用\tスタンダードプラン",
-      "702\t加藤 陽子\tFemale\t宿泊\tスタンダード宿泊プラン",
-      "708\t吉田 悠斗\t男性\tサウナ利用\t１時間コース",
-      "714\t山田 麻衣\t女性\tデイユース\t仮眠3時間プラン",
-      "720\t佐々木 亮\t男性\t宿泊\tスタンダード宿泊プラン",
-      "801\t山口 七海\t女性\tサウナ・シャワー\t３時間コース",
-      "803\t松本 隆\t男性\t宿泊\tスタンダード宿泊プラン",
-      "809\t井上 真由\t女性\t宿泊\tスタンダード宿泊プラン",
-      "816\t木村 駿\tM\tSauna\t1時間コース",
-      "819\t林 優奈\t女性\tシャワー利用\t標準プラン",
-      "822\t清水 蓮\tF\tNap\t仮眠3時間プラン"
-    ].join("\n");
+  const mailtoHref = buildMailtoUrl(toAddr, ccAddr, finalSubject, renderedEmailBody);
+  const anchor = document.createElement('a');
+  anchor.href = mailtoHref;
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
 
-    // File Input Change Event (overlay input handles native clicks directly without iframe script blocks)
-    excelFileInput.addEventListener('change', async (e) => {
-      const files = e.target && e.target.files;
-      if (files && files.length > 0) {
-        const pickedFile = files[0];
-        await handleUploadedFile(pickedFile);
-        excelFileInput.value = '';
-      }
-    });
-    dropZone.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        excelFileInput.click();
-      }
-    });
+  if (isTestMode) {
+    showStatus(`テストメール作成画面をOutlookで起動しました（宛先: ${toAddr}）。念のため本文もクリップボードにコピー済みです。`, false);
+  } else {
+    showStatus(
+      toAddr
+        ? `Outlookメール作成画面を起動しました（宛先: ${toAddr}）。`
+        : 'Outlookメール作成画面を起動しました（宛先が空欄のためOutlook側で宛先を選択してください）。',
+      false
+    );
+  }
+}
 
-    ['dragenter', 'dragover'].forEach(evtName => {
-      window.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        dropZone.classList.add('dragover');
-      });
-    });
+initOutlookPanel();
 
-    ['dragleave', 'drop'].forEach(evtName => {
-      window.addEventListener(evtName, (e) => {
-        e.preventDefault();
-        if (evtName === 'drop' || e.target === document.documentElement || e.target === document.body) {
-          dropZone.classList.remove('dragover');
-        }
-      });
-    });
+const SAMPLE_DATA = [
+  "ユニットナンバー\t氏名\t性別\t利用区分\tプラン名称",
+  "401\t佐藤 健太\t男性\tサウナ利用\t1時間コース",
+  "405\t鈴木 美咲\t女性\t宿泊\tスタンダード宿泊プラン",
+  "412\t高橋 翔太\t男\tシャワー利用\tクイックコース",
+  "418\t田中 直樹\t男性\t仮眠\t仮眠3時間プラン",
+  "601\t伊藤 結衣\t女性\tサウナ・シャワー\t3時間コース",
+  "604\t渡辺 大輔\t男性\t宿泊\tスタンダード宿泊プラン",
+  "615\t山本 彩花\t女\t仮眠利用\t仮眠3時間プラン",
+  "618\t中村 拓海\tMale\tShower\tｸｲｯｸｺｰｽ",
+  "622\t小林 誠\t男性\tサウナ利用\tスタンダードプラン",
+  "702\t加藤 陽子\tFemale\t宿泊\tスタンダード宿泊プラン",
+  "708\t吉田 悠斗\t男性\tサウナ利用\t１時間コース",
+  "714\t山田 麻衣\t女性\tデイユース\t仮眠3時間プラン",
+  "720\t佐々木 亮\t男性\t宿泊\tスタンダード宿泊プラン",
+  "801\t山口 七海\t女性\tサウナ・シャワー\t３時間コース",
+  "803\t松本 隆\t男性\t宿泊\tスタンダード宿泊プラン",
+  "809\t井上 真由\t女性\t宿泊\tスタンダード宿泊プラン",
+  "816\t木村 駿\tM\tSauna\t1時間コース",
+  "819\t林 優奈\t女性\tシャワー利用\t標準プラン",
+  "822\t清水 蓮\tF\tNap\t仮眠3時間プラン"
+].join("\n");
 
-    window.addEventListener('drop', (e) => {
-      e.preventDefault();
+excelFileInput.addEventListener('change', async (e) => {
+  const files = e.target && e.target.files;
+  if (files && files.length > 0) {
+    const pickedFile = files[0];
+    await handleUploadedFile(pickedFile);
+    excelFileInput.value = '';
+  }
+});
+dropZone.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    excelFileInput.click();
+  }
+});
+
+['dragenter', 'dragover'].forEach(evtName => {
+  window.addEventListener(evtName, (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+});
+
+['dragleave', 'drop'].forEach(evtName => {
+  window.addEventListener(evtName, (e) => {
+    e.preventDefault();
+    if (evtName === 'drop' || e.target === document.documentElement || e.target === document.body) {
       dropZone.classList.remove('dragover');
-      const files = e.dataTransfer && e.dataTransfer.files;
-      if (files && files.length > 0) {
-        handleUploadedFile(files[0]);
+    }
+  });
+});
+
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const files = e.dataTransfer && e.dataTransfer.files;
+  if (files && files.length > 0) {
+    handleUploadedFile(files[0]);
+  }
+});
+
+async function handleUploadedFile(file) {
+  if (!file) return;
+  const fileName = file.name || 'uploaded-file';
+  const lowerName = fileName.toLowerCase();
+
+  loadedFileBadge.textContent = `Loaded: ${fileName}`;
+  loadedFileBadge.classList.remove('hidden');
+  pasteInput.value = '';
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const headerBytes = new Uint8Array(buffer.slice(0, 8));
+
+    if (
+      headerBytes.length >= 4 &&
+      headerBytes[0] === 0xD0 &&
+      headerBytes[1] === 0xCF &&
+      headerBytes[2] === 0x11 &&
+      headerBytes[3] === 0xE0
+    ) {
+      showStatus(
+        `Legacy binary .xls or password-protected file detected ("${fileName}"). Please save it as .xlsx or CSV in Excel, or press Ctrl+A then Ctrl+C in Excel and paste directly into the box below.`,
+        true
+      );
+      return;
+    }
+
+    const isZipSignature =
+      headerBytes.length >= 4 &&
+      headerBytes[0] === 0x50 &&
+      headerBytes[1] === 0x4B &&
+      headerBytes[2] === 0x03 &&
+      headerBytes[3] === 0x04;
+
+    if (lowerName.endsWith('.xlsx') || isZipSignature) {
+      const matrix = await parseXlsxArrayBuffer(buffer);
+      if (!matrix || matrix.length === 0) {
+        showStatus('Could not find worksheet rows inside this .xlsx file.', true);
+        return;
+      }
+      loadMatrixIntoApp(matrix, fileName);
+    } else {
+      let text = '';
+      if (headerBytes.length >= 2 && headerBytes[0] === 0xFF && headerBytes[1] === 0xFE) {
+        text = new TextDecoder('utf-16le').decode(buffer);
+      } else {
+        text = new TextDecoder('utf-8').decode(buffer);
+        if (text.includes('\uFFFD')) {
+          text = new TextDecoder('shift-jis').decode(buffer);
+        }
+      }
+
+      const trimmed = text.trim();
+      if (trimmed.startsWith('<')) {
+        const matrix = parseHtmlOrXmlSpreadsheet(trimmed);
+        if (matrix && matrix.length > 0) {
+          loadMatrixIntoApp(matrix, fileName);
+          return;
+        }
+      }
+
+      processDelimitedInput(text, fileName);
+    }
+  } catch (err) {
+    console.error(err);
+    showStatus(
+      `Could not read "${fileName}". Try saving as .xlsx or CSV UTF-8, or press Ctrl+A, Ctrl+C in Excel and Ctrl+V paste below.`,
+      true
+    );
+  }
+}
+
+async function parseXlsxArrayBuffer(buffer) {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocdOffset = i;
+      break;
+    }
+  }
+  if (eocdOffset === -1) {
+    throw new Error('Invalid XLSX zip archive');
+  }
+
+  const cdEntries = view.getUint16(eocdOffset + 10, true);
+  let cdOffset = view.getUint32(eocdOffset + 16, true);
+  const decoder = new TextDecoder('utf-8');
+  const zipEntries = {};
+
+  for (let idx = 0; idx < cdEntries; idx++) {
+    if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
+    const method = view.getUint16(cdOffset + 10, true);
+    const compSize = view.getUint32(cdOffset + 20, true);
+    const nameLen = view.getUint16(cdOffset + 28, true);
+    const extraLen = view.getUint16(cdOffset + 30, true);
+    const commentLen = view.getUint16(cdOffset + 32, true);
+    const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+    const entryName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
+    zipEntries[entryName.toLowerCase()] = { method, compSize, localHeaderOffset };
+
+    cdOffset += 46 + nameLen + extraLen + commentLen;
+  }
+
+  async function readZipEntryText(entryPath) {
+    const entry = zipEntries[entryPath.toLowerCase()];
+    if (!entry) return null;
+    const lh = entry.localHeaderOffset;
+    if (lh + 30 > bytes.length || view.getUint32(lh, true) !== 0x04034b50) return null;
+
+    const fnLen = view.getUint16(lh + 26, true);
+    const exLen = view.getUint16(lh + 28, true);
+    const dataStart = lh + 30 + fnLen + exLen;
+    const compressedData = bytes.subarray(dataStart, dataStart + entry.compSize);
+
+    if (entry.method === 0) {
+      return decoder.decode(compressedData);
+    }
+    if (entry.method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(compressedData);
+      writer.close();
+      const outBuf = await new Response(ds.readable).arrayBuffer();
+      return decoder.decode(outBuf);
+    }
+    return null;
+  }
+
+  const sharedStrings = [];
+  const sharedXml = await readZipEntryText('xl/sharedStrings.xml');
+  if (sharedXml) {
+    const doc = new DOMParser().parseFromString(sharedXml, 'application/xml');
+    const siNodes = doc.getElementsByTagName('si');
+    for (let i = 0; i < siNodes.length; i++) {
+      const tNodes = siNodes[i].getElementsByTagName('t');
+      let textVal = '';
+      for (let j = 0; j < tNodes.length; j++) {
+        const pName = tNodes[j].parentNode ? tNodes[j].parentNode.nodeName.toLowerCase() : '';
+        if (pName === 'rph' || pName === 'phoneticpr') continue;
+        textVal += tNodes[j].textContent || '';
+      }
+      sharedStrings.push(textVal);
+    }
+  }
+
+  const sheetNames = Object.keys(zipEntries)
+    .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+  if (sheetNames.length === 0) return [];
+  const sheetXml = await readZipEntryText(sheetNames[0]);
+  if (!sheetXml) return [];
+
+  const sheetDoc = new DOMParser().parseFromString(sheetXml, 'application/xml');
+  const rowNodes = sheetDoc.getElementsByTagName('row');
+  const matrix = [];
+
+  function colLettersToIndex(ref) {
+    const letters = (ref || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+    let col = 0;
+    for (let i = 0; i < letters.length; i++) {
+      col = col * 26 + (letters.charCodeAt(i) - 64);
+    }
+    return Math.max(0, col - 1);
+  }
+
+  for (let r = 0; r < rowNodes.length; r++) {
+    const cNodes = rowNodes[r].getElementsByTagName('c');
+    const rowArr = [];
+    for (let c = 0; c < cNodes.length; c++) {
+      const cellEl = cNodes[c];
+      const ref = cellEl.getAttribute('r');
+      const colIdx = ref ? colLettersToIndex(ref) : c;
+      const cellType = cellEl.getAttribute('t');
+      let val = '';
+
+      if (cellType === 'inlineStr') {
+        const tNodes = cellEl.getElementsByTagName('t');
+        for (let k = 0; k < tNodes.length; k++) {
+          val += tNodes[k].textContent || '';
+        }
+      } else {
+        const vEl = cellEl.getElementsByTagName('v')[0];
+        if (vEl && vEl.textContent !== null) {
+          const rawV = vEl.textContent;
+          if (cellType === 's') {
+            val = sharedStrings[parseInt(rawV, 10)] ?? '';
+          } else if (cellType === 'b') {
+            val = rawV === '1' ? 'TRUE' : 'FALSE';
+          } else {
+            val = rawV;
+          }
+        }
+      }
+      rowArr[colIdx] = String(val).trim();
+    }
+    for (let k = 0; k < rowArr.length; k++) {
+      if (rowArr[k] === undefined) rowArr[k] = '';
+    }
+    if (rowArr.some(v => v !== '')) {
+      matrix.push(rowArr);
+    }
+  }
+
+  return matrix;
+}
+
+function parseHtmlOrXmlSpreadsheet(markup) {
+  const matrix = [];
+  if (/<tr[\s>]/i.test(markup)) {
+    const doc = new DOMParser().parseFromString(markup, 'text/html');
+    doc.querySelectorAll('tr').forEach(tr => {
+      const cells = Array.from(tr.querySelectorAll('td, th')).map(td => td.textContent.trim());
+      if (cells.some(v => v !== '')) matrix.push(cells);
+    });
+  } else if (/<Row[\s>]/i.test(markup)) {
+    const doc = new DOMParser().parseFromString(markup, 'application/xml');
+    const rowsXml = doc.getElementsByTagName('Row');
+    for (let i = 0; i < rowsXml.length; i++) {
+      const cellsXml = rowsXml[i].getElementsByTagName('Cell');
+      const rowArr = [];
+      for (let j = 0; j < cellsXml.length; j++) {
+        const dataEl = cellsXml[j].getElementsByTagName('Data')[0];
+        rowArr.push(dataEl ? dataEl.textContent.trim() : '');
+      }
+      if (rowArr.some(v => v !== '')) matrix.push(rowArr);
+    }
+  }
+  return matrix;
+}
+
+pasteInput.addEventListener('input', () => {
+  loadedFileBadge.classList.add('hidden');
+  try {
+    processDelimitedInput(pasteInput.value, null);
+  } catch (err) {
+    console.error(err);
+    showStatus('Error reading pasted text. Please verify the copied Excel rows.', true);
+  }
+});
+
+sampleBtn.addEventListener('click', () => {
+  excelFileInput.value = '';
+  loadedFileBadge.classList.add('hidden');
+  searchInput.value = '';
+  pasteInput.value = SAMPLE_DATA;
+  processDelimitedInput(SAMPLE_DATA, null);
+  isCoursePanelOpen = true;
+  render();
+  showStatus('Sample data loaded (17 active guests). Sauna courses and guest names are shown below.', false);
+});
+
+clearBtn.addEventListener('click', () => {
+  excelFileInput.value = '';
+  loadedFileBadge.classList.add('hidden');
+  pasteInput.value = '';
+  searchInput.value = '';
+  headers = [];
+  rows = [];
+  activeFilter = 'ALL';
+  activeCourseFilter = 'ALL';
+  isCoursePanelOpen = true;
+  selectorSection.classList.add('hidden');
+  resultsSection.classList.add('hidden');
+  saunaCoursePanel.classList.add('hidden');
+  statusBanner.classList.add('hidden');
+});
+
+unitColSelect.addEventListener('change', render);
+nameColSelect.addEventListener('change', render);
+genderColSelect.addEventListener('change', render);
+saunaColSelect.addEventListener('change', () => {
+  activeCourseFilter = 'ALL';
+  render();
+});
+planColSelect.addEventListener('change', () => {
+  activeCourseFilter = 'ALL';
+  render();
+});
+searchInput.addEventListener('input', render);
+
+closeCoursePanelBtn.addEventListener('click', () => {
+  isCoursePanelOpen = false;
+  render();
+});
+
+copySaunaListBtn.addEventListener('click', () => {
+  if (!saunaRosterText) return;
+  copyTextToClipboard(saunaRosterText, 'Copied Sauna / Shower course & guest list to clipboard!');
+});
+
+copyReportBtn.addEventListener('click', () => {
+  if (!summaryReportText) return;
+  copyTextToClipboard(summaryReportText, 'Copied summary text to clipboard!');
+});
+
+function copyTextToClipboard(text, successMsg) {
+  const helper = document.createElement('textarea');
+  helper.value = text;
+  document.body.appendChild(helper);
+  helper.select();
+  try {
+    document.execCommand('copy');
+    showStatus(successMsg, false);
+  } catch (err) {
+    showStatus('Could not copy automatically. Please copy manually.', true);
+  }
+  document.body.removeChild(helper);
+}
+
+function showStatus(msg, isWarn) {
+  statusBanner.textContent = msg;
+  statusBanner.classList.toggle('warn', Boolean(isWarn));
+  statusBanner.classList.remove('hidden');
+}
+
+function normalizeText(str) {
+  const halfToFullKanaMap = {
+    'ｶﾞ': 'ガ', 'ｷﾞ': 'ギ', 'ｸﾞ': 'グ', 'ｹﾞ': 'ゲ', 'ｺﾞ': 'ゴ',
+    'ｻﾞ': 'ザ', 'ｼﾞ': 'ジ', 'ｽﾞ': 'ズ', 'ｾﾞ': 'ゼ', 'ｿﾞ': 'ゾ',
+    'ﾀﾞ': 'ダ', 'ﾁﾞ': 'ヂ', 'ﾂﾞ': 'ヅ', 'ﾃﾞ': 'デ', 'ﾄﾞ': 'ド',
+    'ﾊﾞ': 'バ', 'ﾋﾞ': 'ビ', 'ﾌﾞ': 'ブ', 'ﾍﾞ': 'ベ', 'ﾎﾞ': 'ボ',
+    'ﾊﾟ': 'パ', 'ﾋﾟ': 'ピ', 'ﾌﾟ': 'プ', 'ﾍﾟ': 'ペ', 'ﾎﾟ': 'ポ',
+    'ｳﾞ': 'ヴ', 'ﾜﾞ': 'ヷ', 'ｦﾞ': 'ヺ',
+    'ｱ': 'ア', 'ｲ': 'イ', 'ｳ': 'ウ', 'ｴ': 'エ', 'ｵ': 'オ',
+    'ｶ': 'カ', 'ｷ': 'キ', 'ｸ': 'ク', 'ｹ': 'ケ', 'ｺ': 'コ',
+    'ｻ': 'サ', 'ｼ': 'シ', 'ｽ': 'ス', 'ｾ': 'セ', 'ｿ': 'ソ',
+    'ﾀ': 'タ', 'ﾁ': 'チ', 'ﾂ': 'ツ', 'ﾃ': 'テ', 'ﾄ': 'ト',
+    'ﾅ': 'ナ', 'ﾆ': 'ニ', 'ﾇ': 'ヌ', 'ﾈ': 'ネ', 'ﾉ': 'ノ',
+    'ﾊ': 'ハ', 'ﾋ': 'ヒ', 'ﾌ': 'フ', 'ﾍ': 'ヘ', 'ﾎ': 'ホ',
+    'ﾏ': 'マ', 'ﾐ': 'ミ', 'ﾑ': 'ム', 'ﾒ': 'メ', 'ﾓ': 'モ',
+    'ﾔ': 'ヤ', 'ﾕ': 'ユ', 'ﾖ': 'ヨ',
+    'ﾗ': 'ラ', 'ﾘ': 'リ', 'ﾙ': 'ル', 'ﾚ': 'レ', 'ﾛ': 'ロ',
+    'ﾜ': 'ワ', 'ｦ': 'ヲ', 'ﾝ': 'ン',
+    'ｧ': 'ァ', 'ｨ': 'ィ', 'ｩ': 'ゥ', 'ｪ': 'ェ', 'ｫ': 'ォ',
+    'ｯ': 'ッ', 'ｬ': 'ャ', 'ｭ': 'ュ', 'ｮ': 'ョ',
+    'ｰ': 'ー', '｡': '。', '｢': '「', '｣': '」', '､': '、', '･': '・'
+  };
+
+  const kanaNormalized = String(str || '').replace(
+    /(?:ｶﾞ|ｷﾞ|ｸﾞ|ｹﾞ|ｺﾞ|ｻﾞ|ｼﾞ|ｽﾞ|ｾﾞ|ｿﾞ|ﾀﾞ|ﾁﾞ|ﾂﾞ|ﾃﾞ|ﾄﾞ|ﾊﾞ|ﾋﾞ|ﾌﾞ|ﾍﾞ|ﾎﾞ|ﾊﾟ|ﾋﾟ|ﾌﾟ|ﾍﾟ|ﾎﾟ|ｳﾞ|ﾜﾞ|ｦﾞ|[ｱ-ﾝｧ-ｫｯｬ-ｮｰ｡｢｣､･])/g,
+    m => halfToFullKanaMap[m] || m
+  );
+
+  return kanaNormalized.replace(/[０-９Ａ-Ｚａ-ｚ]/g, ch =>
+    String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
+  );
+}
+
+function parseDelimitedText(text, delimiter) {
+  const matrix = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (ch === '"') {
+      if (inQuotes && next === '"') {
+        cell += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      row.push(cell.trim());
+      cell = '';
+    } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+      if (ch === '\r') i++;
+      row.push(cell.trim());
+      if (row.some(v => v !== '')) matrix.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+
+  if (cell !== '' || row.length > 0) {
+    row.push(cell.trim());
+    if (row.some(v => v !== '')) matrix.push(row);
+  }
+  return matrix;
+}
+
+function isLikelyHeaderRow(rowCells) {
+  const headerKeywords = [
+    'ユニット', '部屋', 'ルーム', 'unit', 'room',
+    '性別', '男女', 'gender', 'sex',
+    '利用区分', '利用', '区分', 'サウナ', 'シャワー', '仮眠', 'sauna', 'shower', 'nap',
+    'プラン名称', 'プラン', 'コース', 'plan', 'course',
+    '予約', '氏名', '名前', 'ゲスト', 'チェックイン'
+  ];
+  return rowCells.some(cell => {
+    const low = normalizeText(cell).trim().toLowerCase();
+    if (!low) return false;
+    return headerKeywords.some(kw => low.includes(kw));
+  });
+}
+
+function processDelimitedInput(rawText, sourceLabel) {
+  const trimmed = rawText.trim();
+  if (!trimmed) {
+    selectorSection.classList.add('hidden');
+    resultsSection.classList.add('hidden');
+    statusBanner.classList.add('hidden');
+    return;
+  }
+
+  const firstLine = trimmed.split(/\r?\n/)[0];
+  const tabCount = (firstLine.match(/\t/g) || []).length;
+  const commaCount = (firstLine.match(/,/g) || []).length;
+  const delimiter = tabCount > 0 ? '\t' : (commaCount > 0 ? ',' : '\t');
+
+  const matrix = parseDelimitedText(trimmed, delimiter);
+  loadMatrixIntoApp(matrix, sourceLabel);
+}
+
+function loadMatrixIntoApp(matrix, sourceLabel) {
+  if (!matrix || matrix.length === 0) {
+    selectorSection.classList.add('hidden');
+    resultsSection.classList.add('hidden');
+    return;
+  }
+
+  let headerRowIndex = -1;
+  for (let i = 0; i < Math.min(matrix.length, 5); i++) {
+    if (isLikelyHeaderRow(matrix[i])) {
+      headerRowIndex = i;
+      break;
+    }
+  }
+
+  const hasHeader = headerRowIndex !== -1;
+  const dataMatrix = hasHeader ? matrix.slice(headerRowIndex + 1) : matrix;
+
+  if (dataMatrix.length === 0) {
+    showStatus('Header row detected, but no guest rows were found below it.', true);
+    selectorSection.classList.add('hidden');
+    resultsSection.classList.add('hidden');
+    return;
+  }
+
+  const maxCols = Math.max(...matrix.map(r => r.length));
+  const seenHeaders = {};
+  headers = Array.from({ length: maxCols }, (_, i) => {
+    const rawLabel = hasHeader && matrix[headerRowIndex][i] ? matrix[headerRowIndex][i] : `Column ${i + 1}`;
+    if (seenHeaders[rawLabel]) {
+      seenHeaders[rawLabel]++;
+      return `${rawLabel} (${seenHeaders[rawLabel]})`;
+    }
+    seenHeaders[rawLabel] = 1;
+    return rawLabel;
+  });
+
+  rows = dataMatrix.map(cells => {
+    const obj = {};
+    headers.forEach((h, i) => {
+      obj[h] = cells[i] !== undefined ? cells[i] : '';
+    });
+    return obj;
+  });
+
+  const fromText = sourceLabel ? ` from ${sourceLabel}` : '';
+  headerModeNote.textContent = hasHeader
+    ? `Scanned ${rows.length} guest rows${fromText} (header row detected).`
+    : `Scanned ${rows.length} guest rows${fromText} (no header row detected).`;
+
+  autoDetectColumns();
+  activeFilter = 'ALL';
+  activeCourseFilter = 'ALL';
+  showStatus(`Successfully scanned ${rows.length} guest rows${fromText}.`, false);
+  selectorSection.classList.remove('hidden');
+  resultsSection.classList.remove('hidden');
+  render();
+}
+
+function autoDetectColumns() {
+  unitColSelect.innerHTML = '';
+  nameColSelect.innerHTML = '<option value="">-- None --</option>';
+  genderColSelect.innerHTML = '<option value="">-- None --</option>';
+  saunaColSelect.innerHTML = '<option value="">-- None --</option>';
+  planColSelect.innerHTML = '<option value="">-- None --</option>';
+
+  let unitIdx = -1;
+  let nameIdx = -1;
+  let genderIdx = -1;
+  let saunaIdx = -1;
+  let planIdx = -1;
+
+  const unitHeaderMatchers = [
+    (normLow) => normLow.includes('ユニットナンバー') || normLow.includes('unit number') || normLow.includes('unit_number'),
+    (normLow) => normLow.includes('ユニット') || normLow.includes('unit'),
+    (normLow) => normLow.includes('部屋') || normLow.includes('room')
+  ];
+
+  for (const matcher of unitHeaderMatchers) {
+    if (unitIdx !== -1) break;
+    headers.forEach((h, idx) => {
+      const normLow = normalizeText(h).toLowerCase();
+      if (unitIdx === -1 && matcher(normLow)) {
+        unitIdx = idx;
       }
     });
+  }
 
-    /**
-     * Built-in 100% offline .xlsx, .xls, and .csv/.tsv file handler (no external CDN required)
-     */
-    async function handleUploadedFile(file) {
-      if (!file) return;
-      const fileName = file.name || 'uploaded-file';
-      const lowerName = fileName.toLowerCase();
+  headers.forEach((h, idx) => {
+    const normLow = normalizeText(h).toLowerCase();
+    if (
+      nameIdx === -1 &&
+      !normLow.includes('プラン') &&
+      !normLow.includes('コース') &&
+      (
+        normLow.includes('氏名') ||
+        normLow.includes('お名前') ||
+        normLow === '名前' ||
+        normLow.includes('顧客名') ||
+        normLow.includes('宿泊者名') ||
+        normLow.includes('利用者名') ||
+        normLow.includes('ゲスト名') ||
+        normLow.includes('予約者名') ||
+        normLow.includes('申込者名') ||
+        normLow === 'name' ||
+        normLow.includes('guest name') ||
+        normLow.includes('customer name') ||
+        normLow.includes('full name')
+      )
+    ) {
+      nameIdx = idx;
+    }
+    if (
+      genderIdx === -1 &&
+      (normLow.includes('性別') || normLow.includes('男女') || normLow.includes('gender') || normLow === 'sex')
+    ) {
+      genderIdx = idx;
+    }
+    if (
+      saunaIdx === -1 &&
+      (
+        normLow.includes('利用区分') ||
+        normLow.includes('区分') ||
+        normLow.includes('service') ||
+        normLow.includes('category') ||
+        normLow === 'type'
+      )
+    ) {
+      saunaIdx = idx;
+    }
+    if (
+      planIdx === -1 &&
+      (
+        normLow.includes('プラン名称') ||
+        normLow.includes('プラン名') ||
+        normLow.includes('プラン') ||
+        normLow.includes('コース') ||
+        normLow.includes('plan') ||
+        normLow.includes('course')
+      )
+    ) {
+      planIdx = idx;
+    }
+  });
 
-      loadedFileBadge.textContent = `Loaded: ${fileName}`;
-      loadedFileBadge.classList.remove('hidden');
-      pasteInput.value = '';
+  const exactUnitIdx = headers.findIndex(h => normalizeText(h).replace(/\s+/g, '').includes('ユニット番号'));
+  if (exactUnitIdx !== -1) unitIdx = exactUnitIdx;
+  const exactPlanIdx = headers.findIndex(h => normalizeText(h).replace(/\s+/g, '').includes('プラン名称'));
+  if (exactPlanIdx !== -1) planIdx = exactPlanIdx;
 
-      try {
-        const buffer = await file.arrayBuffer();
-        const headerBytes = new Uint8Array(buffer.slice(0, 8));
+  const sampleRows = rows.slice(0, 40);
 
-        // Check for legacy binary OLE2/BIFF8 .xls or encrypted workbook signature (D0 CF 11 E0)
-        if (
-          headerBytes.length >= 4 &&
-          headerBytes[0] === 0xD0 &&
-          headerBytes[1] === 0xCF &&
-          headerBytes[2] === 0x11 &&
-          headerBytes[3] === 0xE0
-        ) {
-          showStatus(
-            `Legacy binary .xls or password-protected file detected ("${fileName}"). Please save it as .xlsx or CSV in Excel, or press Ctrl+A then Ctrl+C in Excel and paste directly into the box below.`,
-            true
-          );
+  if (unitIdx === -1) {
+    let bestScore = 0;
+    headers.forEach((h, idx) => {
+      const hNormLow = normalizeText(h).toLowerCase();
+      if (hNormLow.includes('id') || hNormLow.includes('予約') || hNormLow.includes('電話') || hNormLow.includes('tel')) {
+        return;
+      }
+
+      let score = 0;
+      sampleRows.forEach(r => {
+        const norm = normalizeText(r[h]).trim();
+        if (!norm) return;
+
+        if (/^\d{6,}$/.test(norm) || /[\/\-:]\d{2,4}[\/\-:]/.test(norm)) {
+          score -= 4;
           return;
         }
 
-        // Check for ZIP signature (PK 0x03 0x04) used by .xlsx files
-        const isZipSignature =
-          headerBytes.length >= 4 &&
-          headerBytes[0] === 0x50 &&
-          headerBytes[1] === 0x4B &&
-          headerBytes[2] === 0x03 &&
-          headerBytes[3] === 0x04;
-
-        if (lowerName.endsWith('.xlsx') || isZipSignature) {
-          const matrix = await parseXlsxArrayBuffer(buffer);
-          if (!matrix || matrix.length === 0) {
-            showStatus('Could not find worksheet rows inside this .xlsx file.', true);
-            return;
-          }
-          loadMatrixIntoApp(matrix, fileName);
-        } else {
-          // Decode .csv, .tsv, .txt, or HTML/XML-saved .xls files (handles UTF-16LE, UTF-8, and Shift-JIS)
-          let text = '';
-          if (headerBytes.length >= 2 && headerBytes[0] === 0xFF && headerBytes[1] === 0xFE) {
-            text = new TextDecoder('utf-16le').decode(buffer);
-          } else {
-            text = new TextDecoder('utf-8').decode(buffer);
-            if (text.includes('\uFFFD')) {
-              text = new TextDecoder('shift-jis').decode(buffer);
-            }
-          }
-
-          // Check if legacy .xls is actually an HTML table or SpreadsheetML XML export
-          const trimmed = text.trim();
-          if (trimmed.startsWith('<')) {
-            const matrix = parseHtmlOrXmlSpreadsheet(trimmed);
-            if (matrix && matrix.length > 0) {
-              loadMatrixIntoApp(matrix, fileName);
-              return;
-            }
-          }
-
-          processDelimitedInput(text, fileName);
-        }
-      } catch (err) {
-        console.error(err);
-        showStatus(
-          `Could not read "${fileName}". Try saving as .xlsx or CSV UTF-8, or press Ctrl+A, Ctrl+C in Excel and Ctrl+V paste below.`,
-          true
-        );
-      }
-    }
-
-    /**
-     * Pure-JavaScript ZIP + XML reader for .xlsx files using native DecompressionStream & DOMParser.
-     * Uses Central Directory sizes/offsets so ZIP files written with data descriptors (flag bit 3) parse reliably.
-     */
-    async function parseXlsxArrayBuffer(buffer) {
-      const view = new DataView(buffer);
-      const bytes = new Uint8Array(buffer);
-
-      // Locate End of Central Directory (EOCD) signature 0x06054b50
-      let eocdOffset = -1;
-      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
-        if (view.getUint32(i, true) === 0x06054b50) {
-          eocdOffset = i;
-          break;
-        }
-      }
-      if (eocdOffset === -1) {
-        throw new Error('Invalid XLSX zip archive');
-      }
-
-      const cdEntries = view.getUint16(eocdOffset + 10, true);
-      let cdOffset = view.getUint32(eocdOffset + 16, true);
-      const decoder = new TextDecoder('utf-8');
-      const zipEntries = {};
-
-      for (let idx = 0; idx < cdEntries; idx++) {
-        if (cdOffset + 46 > bytes.length || view.getUint32(cdOffset, true) !== 0x02014b50) break;
-        const method = view.getUint16(cdOffset + 10, true);
-        const compSize = view.getUint32(cdOffset + 20, true);
-        const nameLen = view.getUint16(cdOffset + 28, true);
-        const extraLen = view.getUint16(cdOffset + 30, true);
-        const commentLen = view.getUint16(cdOffset + 32, true);
-        const localHeaderOffset = view.getUint32(cdOffset + 42, true);
-
-        const entryName = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
-        zipEntries[entryName.toLowerCase()] = { method, compSize, localHeaderOffset };
-
-        cdOffset += 46 + nameLen + extraLen + commentLen;
-      }
-
-      async function readZipEntryText(entryPath) {
-        const entry = zipEntries[entryPath.toLowerCase()];
-        if (!entry) return null;
-        const lh = entry.localHeaderOffset;
-        if (lh + 30 > bytes.length || view.getUint32(lh, true) !== 0x04034b50) return null;
-
-        const fnLen = view.getUint16(lh + 26, true);
-        const exLen = view.getUint16(lh + 28, true);
-        const dataStart = lh + 30 + fnLen + exLen;
-        const compressedData = bytes.subarray(dataStart, dataStart + entry.compSize);
-
-        if (entry.method === 0) {
-          return decoder.decode(compressedData);
-        }
-        if (entry.method === 8) {
-          const ds = new DecompressionStream('deflate-raw');
-          const writer = ds.writable.getWriter();
-          writer.write(compressedData);
-          writer.close();
-          const outBuf = await new Response(ds.readable).arrayBuffer();
-          return decoder.decode(outBuf);
-        }
-        return null;
-      }
-
-      // Parse sharedStrings.xml if present (optional in some XLSX exports)
-      const sharedStrings = [];
-      const sharedXml = await readZipEntryText('xl/sharedStrings.xml');
-      if (sharedXml) {
-        const doc = new DOMParser().parseFromString(sharedXml, 'application/xml');
-        const siNodes = doc.getElementsByTagName('si');
-        for (let i = 0; i < siNodes.length; i++) {
-          const tNodes = siNodes[i].getElementsByTagName('t');
-          let textVal = '';
-          for (let j = 0; j < tNodes.length; j++) {
-            const pName = tNodes[j].parentNode ? tNodes[j].parentNode.nodeName.toLowerCase() : '';
-            if (pName === 'rph' || pName === 'phoneticpr') continue;
-            textVal += tNodes[j].textContent || '';
-          }
-          sharedStrings.push(textVal);
-        }
-      }
-
-      // Find first worksheet XML (prefer xl/worksheets/sheet1.xml)
-      const sheetNames = Object.keys(zipEntries)
-        .filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k))
-        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-
-      if (sheetNames.length === 0) return [];
-      const sheetXml = await readZipEntryText(sheetNames[0]);
-      if (!sheetXml) return [];
-
-      const sheetDoc = new DOMParser().parseFromString(sheetXml, 'application/xml');
-      const rowNodes = sheetDoc.getElementsByTagName('row');
-      const matrix = [];
-
-      function colLettersToIndex(ref) {
-        const letters = (ref || '').replace(/[^A-Za-z]/g, '').toUpperCase();
-        let col = 0;
-        for (let i = 0; i < letters.length; i++) {
-          col = col * 26 + (letters.charCodeAt(i) - 64);
-        }
-        return Math.max(0, col - 1);
-      }
-
-      for (let r = 0; r < rowNodes.length; r++) {
-        const cNodes = rowNodes[r].getElementsByTagName('c');
-        const rowArr = [];
-        for (let c = 0; c < cNodes.length; c++) {
-          const cellEl = cNodes[c];
-          const ref = cellEl.getAttribute('r');
-          const colIdx = ref ? colLettersToIndex(ref) : c;
-          const cellType = cellEl.getAttribute('t');
-          let val = '';
-
-          if (cellType === 'inlineStr') {
-            const tNodes = cellEl.getElementsByTagName('t');
-            for (let k = 0; k < tNodes.length; k++) {
-              val += tNodes[k].textContent || '';
-            }
-          } else {
-            const vEl = cellEl.getElementsByTagName('v')[0];
-            if (vEl && vEl.textContent !== null) {
-              const rawV = vEl.textContent;
-              if (cellType === 's') {
-                val = sharedStrings[parseInt(rawV, 10)] ?? '';
-              } else if (cellType === 'b') {
-                val = rawV === '1' ? 'TRUE' : 'FALSE';
-              } else {
-                val = rawV;
-              }
-            }
-          }
-          rowArr[colIdx] = String(val).trim();
-        }
-        for (let k = 0; k < rowArr.length; k++) {
-          if (rowArr[k] === undefined) rowArr[k] = '';
-        }
-        if (rowArr.some(v => v !== '')) {
-          matrix.push(rowArr);
-        }
-      }
-
-      return matrix;
-    }
-
-    /**
-     * Parses HTML-table or SpreadsheetML XML .xls exports
-     */
-    function parseHtmlOrXmlSpreadsheet(markup) {
-      const matrix = [];
-      if (/<tr[\s>]/i.test(markup)) {
-        const doc = new DOMParser().parseFromString(markup, 'text/html');
-        doc.querySelectorAll('tr').forEach(tr => {
-          const cells = Array.from(tr.querySelectorAll('td, th')).map(td => td.textContent.trim());
-          if (cells.some(v => v !== '')) matrix.push(cells);
-        });
-      } else if (/<Row[\s>]/i.test(markup)) {
-        const doc = new DOMParser().parseFromString(markup, 'application/xml');
-        const rowsXml = doc.getElementsByTagName('Row');
-        for (let i = 0; i < rowsXml.length; i++) {
-          const cellsXml = rowsXml[i].getElementsByTagName('Cell');
-          const rowArr = [];
-          for (let j = 0; j < cellsXml.length; j++) {
-            const dataEl = cellsXml[j].getElementsByTagName('Data')[0];
-            rowArr.push(dataEl ? dataEl.textContent.trim() : '');
-          }
-          if (rowArr.some(v => v !== '')) matrix.push(rowArr);
-        }
-      }
-      return matrix;
-    }
-
-    // Paste Input Events
-    pasteInput.addEventListener('input', () => {
-      loadedFileBadge.classList.add('hidden');
-      try {
-        processDelimitedInput(pasteInput.value, null);
-      } catch (err) {
-        console.error(err);
-        showStatus('Error reading pasted text. Please verify the copied Excel rows.', true);
-      }
-    });
-
-    sampleBtn.addEventListener('click', () => {
-      excelFileInput.value = '';
-      loadedFileBadge.classList.add('hidden');
-      searchInput.value = '';
-      pasteInput.value = SAMPLE_DATA;
-      processDelimitedInput(SAMPLE_DATA, null);
-      isCoursePanelOpen = true;
-      render();
-      showStatus('Sample data loaded (17 active guests). Sauna courses and guest names are shown below.', false);
-    });
-
-    clearBtn.addEventListener('click', () => {
-      excelFileInput.value = '';
-      loadedFileBadge.classList.add('hidden');
-      pasteInput.value = '';
-      searchInput.value = '';
-      headers = [];
-      rows = [];
-      activeFilter = 'ALL';
-      activeCourseFilter = 'ALL';
-      isCoursePanelOpen = true;
-      selectorSection.classList.add('hidden');
-      resultsSection.classList.add('hidden');
-      saunaCoursePanel.classList.add('hidden');
-      statusBanner.classList.add('hidden');
-    });
-
-    unitColSelect.addEventListener('change', render);
-    nameColSelect.addEventListener('change', render);
-    genderColSelect.addEventListener('change', render);
-    saunaColSelect.addEventListener('change', () => {
-      activeCourseFilter = 'ALL';
-      render();
-    });
-    planColSelect.addEventListener('change', () => {
-      activeCourseFilter = 'ALL';
-      render();
-    });
-    searchInput.addEventListener('input', render);
-
-    closeCoursePanelBtn.addEventListener('click', () => {
-      isCoursePanelOpen = false;
-      render();
-    });
-
-    copySaunaListBtn.addEventListener('click', () => {
-      if (!saunaRosterText) return;
-      copyTextToClipboard(saunaRosterText, 'Copied Sauna / Shower course & guest list to clipboard!');
-    });
-
-    copyReportBtn.addEventListener('click', () => {
-      if (!summaryReportText) return;
-      copyTextToClipboard(summaryReportText, 'Copied summary text to clipboard!');
-    });
-
-    function copyTextToClipboard(text, successMsg) {
-      const helper = document.createElement('textarea');
-      helper.value = text;
-      document.body.appendChild(helper);
-      helper.select();
-      try {
-        document.execCommand('copy');
-        showStatus(successMsg, false);
-      } catch (err) {
-        showStatus('Could not copy automatically. Please copy manually.', true);
-      }
-      document.body.removeChild(helper);
-    }
-
-    function showStatus(msg, isWarn) {
-      statusBanner.textContent = msg;
-      statusBanner.classList.toggle('warn', Boolean(isWarn));
-      statusBanner.classList.remove('hidden');
-    }
-
-    /**
-     * Normalize full-width digits (０-９), full-width ASCII letters (Ａ-Ｚ, ａ-ｚ),
-     * and half-width Katakana (ｸｲｯｸｺｰｽ -> クイックコース) to standard forms
-     */
-    function normalizeText(str) {
-      const halfToFullKanaMap = {
-        'ｶﾞ': 'ガ', 'ｷﾞ': 'ギ', 'ｸﾞ': 'グ', 'ｹﾞ': 'ゲ', 'ｺﾞ': 'ゴ',
-        'ｻﾞ': 'ザ', 'ｼﾞ': 'ジ', 'ｽﾞ': 'ズ', 'ｾﾞ': 'ゼ', 'ｿﾞ': 'ゾ',
-        'ﾀﾞ': 'ダ', 'ﾁﾞ': 'ヂ', 'ﾂﾞ': 'ヅ', 'ﾃﾞ': 'デ', 'ﾄﾞ': 'ド',
-        'ﾊﾞ': 'バ', 'ﾋﾞ': 'ビ', 'ﾌﾞ': 'ブ', 'ﾍﾞ': 'ベ', 'ﾎﾞ': 'ボ',
-        'ﾊﾟ': 'パ', 'ﾋﾟ': 'ピ', 'ﾌﾟ': 'プ', 'ﾍﾟ': 'ペ', 'ﾎﾟ': 'ポ',
-        'ｳﾞ': 'ヴ', 'ﾜﾞ': 'ヷ', 'ｦﾞ': 'ヺ',
-        'ｱ': 'ア', 'ｲ': 'イ', 'ｳ': 'ウ', 'ｴ': 'エ', 'ｵ': 'オ',
-        'ｶ': 'カ', 'ｷ': 'キ', 'ｸ': 'ク', 'ｹ': 'ケ', 'ｺ': 'コ',
-        'ｻ': 'サ', 'ｼ': 'シ', 'ｽ': 'ス', 'ｾ': 'セ', 'ｿ': 'ソ',
-        'ﾀ': 'タ', 'ﾁ': 'チ', 'ﾂ': 'ツ', 'ﾃ': 'テ', 'ﾄ': 'ト',
-        'ﾅ': 'ナ', 'ﾆ': 'ニ', 'ﾇ': 'ヌ', 'ﾈ': 'ネ', 'ﾉ': 'ノ',
-        'ﾊ': 'ハ', 'ﾋ': 'ヒ', 'ﾌ': 'フ', 'ﾍ': 'ヘ', 'ﾎ': 'ホ',
-        'ﾏ': 'マ', 'ﾐ': 'ミ', 'ﾑ': 'ム', 'ﾒ': 'メ', 'ﾓ': 'モ',
-        'ﾔ': 'ヤ', 'ﾕ': 'ユ', 'ﾖ': 'ヨ',
-        'ﾗ': 'ラ', 'ﾘ': 'リ', 'ﾙ': 'ル', 'ﾚ': 'レ', 'ﾛ': 'ロ',
-        'ﾜ': 'ワ', 'ｦ': 'ヲ', 'ﾝ': 'ン',
-        'ｧ': 'ァ', 'ｨ': 'ィ', 'ｩ': 'ゥ', 'ｪ': 'ェ', 'ｫ': 'ォ',
-        'ｯ': 'ッ', 'ｬ': 'ャ', 'ｭ': 'ュ', 'ｮ': 'ョ',
-        'ｰ': 'ー', '｡': '。', '｢': '「', '｣': '」', '､': '、', '･': '・'
-      };
-
-      const kanaNormalized = String(str || '').replace(
-        /(?:ｶﾞ|ｷﾞ|ｸﾞ|ｹﾞ|ｺﾞ|ｻﾞ|ｼﾞ|ｽﾞ|ｾﾞ|ｿﾞ|ﾀﾞ|ﾁﾞ|ﾂﾞ|ﾃﾞ|ﾄﾞ|ﾊﾞ|ﾋﾞ|ﾌﾞ|ﾍﾞ|ﾎﾞ|ﾊﾟ|ﾋﾟ|ﾌﾟ|ﾍﾟ|ﾎﾟ|ｳﾞ|ﾜﾞ|ｦﾞ|[ｱ-ﾝｧ-ｫｯｬ-ｮｰ｡｢｣､･])/g,
-        m => halfToFullKanaMap[m] || m
-      );
-
-      return kanaNormalized.replace(/[０-９Ａ-Ｚａ-ｚ]/g, ch =>
-        String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
-      );
-    }
-
-    /**
-     * Robust TSV/CSV parser that handles quoted multi-line cells from Excel copy-paste or CSV files
-     */
-    function parseDelimitedText(text, delimiter) {
-      const matrix = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (ch === '"') {
-          if (inQuotes && next === '"') {
-            cell += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === delimiter && !inQuotes) {
-          row.push(cell.trim());
-          cell = '';
-        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
-          if (ch === '\r') i++;
-          row.push(cell.trim());
-          if (row.some(v => v !== '')) matrix.push(row);
-          row = [];
-          cell = '';
-        } else {
-          cell += ch;
-        }
-      }
-
-      if (cell !== '' || row.length > 0) {
-        row.push(cell.trim());
-        if (row.some(v => v !== '')) matrix.push(row);
-      }
-      return matrix;
-    }
-
-    /**
-     * Detects whether a row is a header row rather than guest data
-     */
-    function isLikelyHeaderRow(rowCells) {
-      const headerKeywords = [
-        'ユニット', '部屋', 'ルーム', 'unit', 'room',
-        '性別', '男女', 'gender', 'sex',
-        '利用区分', '利用', '区分', 'サウナ', 'シャワー', '仮眠', 'sauna', 'shower', 'nap',
-        'プラン名称', 'プラン', 'コース', 'plan', 'course',
-        '予約', '氏名', '名前', 'ゲスト', 'チェックイン'
-      ];
-      return rowCells.some(cell => {
-        const low = normalizeText(cell).trim().toLowerCase();
-        if (!low) return false;
-        return headerKeywords.some(kw => low.includes(kw));
-      });
-    }
-
-    function processDelimitedInput(rawText, sourceLabel) {
-      const trimmed = rawText.trim();
-      if (!trimmed) {
-        selectorSection.classList.add('hidden');
-        resultsSection.classList.add('hidden');
-        statusBanner.classList.add('hidden');
-        return;
-      }
-
-      const firstLine = trimmed.split(/\r?\n/)[0];
-      const tabCount = (firstLine.match(/\t/g) || []).length;
-      const commaCount = (firstLine.match(/,/g) || []).length;
-      const delimiter = tabCount > 0 ? '\t' : (commaCount > 0 ? ',' : '\t');
-
-      const matrix = parseDelimitedText(trimmed, delimiter);
-      loadMatrixIntoApp(matrix, sourceLabel);
-    }
-
-    /**
-     * Loads a 2D array of rows into the app, detects headers (even if there is a title row above headers),
-     * auto-maps columns, and triggers rendering.
-     */
-    function loadMatrixIntoApp(matrix, sourceLabel) {
-      if (!matrix || matrix.length === 0) {
-        selectorSection.classList.add('hidden');
-        resultsSection.classList.add('hidden');
-        return;
-      }
-
-      // Find header row in the first 5 rows (handles Excel exports that have a report title in row 1)
-      let headerRowIndex = -1;
-      for (let i = 0; i < Math.min(matrix.length, 5); i++) {
-        if (isLikelyHeaderRow(matrix[i])) {
-          headerRowIndex = i;
-          break;
-        }
-      }
-
-      const hasHeader = headerRowIndex !== -1;
-      const dataMatrix = hasHeader ? matrix.slice(headerRowIndex + 1) : matrix;
-
-      if (dataMatrix.length === 0) {
-        showStatus('Header row detected, but no guest rows were found below it.', true);
-        selectorSection.classList.add('hidden');
-        resultsSection.classList.add('hidden');
-        return;
-      }
-
-      const maxCols = Math.max(...matrix.map(r => r.length));
-      const seenHeaders = {};
-      headers = Array.from({ length: maxCols }, (_, i) => {
-        const rawLabel = hasHeader && matrix[headerRowIndex][i] ? matrix[headerRowIndex][i] : `Column ${i + 1}`;
-        if (seenHeaders[rawLabel]) {
-          seenHeaders[rawLabel]++;
-          return `${rawLabel} (${seenHeaders[rawLabel]})`;
-        }
-        seenHeaders[rawLabel] = 1;
-        return rawLabel;
-      });
-
-      rows = dataMatrix.map(cells => {
-        const obj = {};
-        headers.forEach((h, i) => {
-          obj[h] = cells[i] !== undefined ? cells[i] : '';
-        });
-        return obj;
-      });
-
-      const fromText = sourceLabel ? ` from ${sourceLabel}` : '';
-      headerModeNote.textContent = hasHeader
-        ? `Scanned ${rows.length} guest rows${fromText} (header row detected).`
-        : `Scanned ${rows.length} guest rows${fromText} (no header row detected).`;
-
-      autoDetectColumns();
-      activeFilter = 'ALL';
-      activeCourseFilter = 'ALL';
-      showStatus(`Successfully scanned ${rows.length} guest rows${fromText}.`, false);
-      selectorSection.classList.remove('hidden');
-      resultsSection.classList.remove('hidden');
-      render();
-    }
-
-    /**
-     * Auto-detects Unit Number, Guest Name, Gender, Usage Type (利用区分), and Plan Name (プラン名称)
-     */
-    function autoDetectColumns() {
-      unitColSelect.innerHTML = '';
-      nameColSelect.innerHTML = '<option value="">-- None --</option>';
-      genderColSelect.innerHTML = '<option value="">-- None --</option>';
-      saunaColSelect.innerHTML = '<option value="">-- None --</option>';
-      planColSelect.innerHTML = '<option value="">-- None --</option>';
-
-      let unitIdx = -1;
-      let nameIdx = -1;
-      let genderIdx = -1;
-      let saunaIdx = -1;
-      let planIdx = -1;
-
-      // Pass 1: Match Unit Number header in strict priority order
-      const unitHeaderMatchers = [
-        (normLow) => normLow.includes('ユニットナンバー') || normLow.includes('unit number') || normLow.includes('unit_number'),
-        (normLow) => normLow.includes('ユニット') || normLow.includes('unit'),
-        (normLow) => normLow.includes('部屋') || normLow.includes('room')
-      ];
-
-      for (const matcher of unitHeaderMatchers) {
-        if (unitIdx !== -1) break;
-        headers.forEach((h, idx) => {
-          const normLow = normalizeText(h).toLowerCase();
-          if (unitIdx === -1 && matcher(normLow)) {
-            unitIdx = idx;
-          }
-        });
-      }
-
-      // Pass 1B: Match Guest Name, Gender, Usage Type (利用区分), and Plan Name (プラン名称) headers
-      headers.forEach((h, idx) => {
-        const normLow = normalizeText(h).toLowerCase();
-        if (
-          nameIdx === -1 &&
-          !normLow.includes('プラン') &&
-          !normLow.includes('コース') &&
-          (
-            normLow.includes('氏名') ||
-            normLow.includes('お名前') ||
-            normLow === '名前' ||
-            normLow.includes('顧客名') ||
-            normLow.includes('宿泊者名') ||
-            normLow.includes('利用者名') ||
-            normLow.includes('ゲスト名') ||
-            normLow.includes('予約者名') ||
-            normLow.includes('申込者名') ||
-            normLow === 'name' ||
-            normLow.includes('guest name') ||
-            normLow.includes('customer name') ||
-            normLow.includes('full name')
-          )
-        ) {
-          nameIdx = idx;
-        }
-        if (
-          genderIdx === -1 &&
-          (normLow.includes('性別') || normLow.includes('男女') || normLow.includes('gender') || normLow === 'sex')
-        ) {
-          genderIdx = idx;
-        }
-        if (
-          saunaIdx === -1 &&
-          (
-            normLow.includes('利用区分') ||
-            normLow.includes('区分') ||
-            normLow.includes('service') ||
-            normLow.includes('category') ||
-            normLow === 'type'
-          )
-        ) {
-          saunaIdx = idx;
-        }
-        if (
-          planIdx === -1 &&
-          (
-            normLow.includes('プラン名称') ||
-            normLow.includes('プラン名') ||
-            normLow.includes('プラン') ||
-            normLow.includes('コース') ||
-            normLow.includes('plan') ||
-            normLow.includes('course')
-          )
-        ) {
-          planIdx = idx;
+        if (/^(?:[A-Za-z]{1,2}[\-\s]?)?[4678](?:F[\-\s]?)?[\-]?\d{2,3}[A-Za-z]?$/i.test(norm)) {
+          score += 3;
         }
       });
 
-      // Pass 2: Fallback inspection of cell values when headers are absent or unrecognized
-      const sampleRows = rows.slice(0, 40);
-
-      if (unitIdx === -1) {
-        let bestScore = 0;
-        headers.forEach((h, idx) => {
-          const hNormLow = normalizeText(h).toLowerCase();
-          if (hNormLow.includes('id') || hNormLow.includes('予約') || hNormLow.includes('電話') || hNormLow.includes('tel')) {
-            return;
-          }
-
-          let score = 0;
-          sampleRows.forEach(r => {
-            const norm = normalizeText(r[h]).trim();
-            if (!norm) return;
-
-            // Avoid long 6+ digit reservation IDs, phone numbers, and dates
-            if (/^\d{6,}$/.test(norm) || /[\/\-:]\d{2,4}[\/\-:]/.test(norm)) {
-              score -= 4;
-              return;
-            }
-
-            if (/^(?:[A-Za-z]{1,2}[\-\s]?)?[4678](?:F[\-\s]?)?[\-]?\d{2,3}[A-Za-z]?$/i.test(norm)) {
-              score += 3;
-            }
-          });
-
-          if (score > bestScore) {
-            bestScore = score;
-            unitIdx = idx;
-          }
-        });
+      if (score > bestScore) {
+        bestScore = score;
+        unitIdx = idx;
       }
+    });
+  }
 
-      if (genderIdx === -1) {
-        headers.forEach((h, idx) => {
-          const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
-          if (genderIdx === -1 && vals.some(v => ['男性', '男', '女性', '女', 'male', 'female', 'm', 'f'].includes(v))) {
-            genderIdx = idx;
-          }
-        });
+  if (genderIdx === -1) {
+    headers.forEach((h, idx) => {
+      const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
+      if (genderIdx === -1 && vals.some(v => ['男性', '男', '女性', '女', 'male', 'female', 'm', 'f'].includes(v))) {
+        genderIdx = idx;
       }
+    });
+  }
 
-      if (saunaIdx === -1) {
-        headers.forEach((h, idx) => {
-          const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
-          if (
-            saunaIdx === -1 &&
-            vals.some(v =>
-              v === 'サウナ利用' ||
-              v === 'シャワー利用' ||
-              v === 'サウナ・シャワー' ||
-              v === '宿泊' ||
-              v === '仮眠' ||
-              v.includes('サウナ') ||
-              v.includes('シャワー') ||
-              v.includes('入浴') ||
-              v.includes('風呂') ||
-              v.includes('スパ') ||
-              v.includes('仮眠') ||
-              v.includes('デイユース')
-            )
-          ) {
-            saunaIdx = idx;
-          }
-        });
+  if (saunaIdx === -1) {
+    headers.forEach((h, idx) => {
+      const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
+      if (
+        saunaIdx === -1 &&
+        vals.some(v =>
+          v === 'サウナ利用' ||
+          v === 'シャワー利用' ||
+          v === 'サウナ・シャワー' ||
+          v === '宿泊' ||
+          v === '仮眠' ||
+          v.includes('サウナ') ||
+          v.includes('シャワー') ||
+          v.includes('入浴') ||
+          v.includes('風呂') ||
+          v.includes('スパ') ||
+          v.includes('仮眠') ||
+          v.includes('デイユース')
+        )
+      ) {
+        saunaIdx = idx;
       }
+    });
+  }
 
-      if (planIdx === -1) {
-        headers.forEach((h, idx) => {
-          if (idx === unitIdx || idx === nameIdx || idx === genderIdx || idx === saunaIdx) return;
-          const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
-          if (
-            planIdx === -1 &&
-            vals.some(v =>
-              v.includes('プラン') ||
-              v.includes('コース') ||
-              /\d+\s*(分|時間|h|hr)/.test(v)
-            )
-          ) {
-            planIdx = idx;
-          }
-        });
+  if (planIdx === -1) {
+    headers.forEach((h, idx) => {
+      if (idx === unitIdx || idx === nameIdx || idx === genderIdx || idx === saunaIdx) return;
+      const vals = sampleRows.map(r => normalizeText(r[h]).trim().toLowerCase());
+      if (
+        planIdx === -1 &&
+        vals.some(v =>
+          v.includes('プラン') ||
+          v.includes('コース') ||
+          /\d+\s*(分|時間|h|hr)/.test(v)
+        )
+      ) {
+        planIdx = idx;
       }
+    });
+  }
 
-      if (unitIdx === -1) unitIdx = 0;
+  if (unitIdx === -1) unitIdx = 0;
 
-      headers.forEach((h, idx) => {
-        unitColSelect.add(new Option(h, h, idx === unitIdx, idx === unitIdx));
-        nameColSelect.add(new Option(h, h, idx === nameIdx, idx === nameIdx));
-        genderColSelect.add(new Option(h, h, idx === genderIdx, idx === genderIdx));
-        saunaColSelect.add(new Option(h, h, idx === saunaIdx, idx === saunaIdx));
-        planColSelect.add(new Option(h, h, idx === planIdx, idx === planIdx));
-      });
-    }
+  headers.forEach((h, idx) => {
+    unitColSelect.add(new Option(h, h, idx === unitIdx, idx === unitIdx));
+    nameColSelect.add(new Option(h, h, idx === nameIdx, idx === nameIdx));
+    genderColSelect.add(new Option(h, h, idx === genderIdx, idx === genderIdx));
+    saunaColSelect.add(new Option(h, h, idx === saunaIdx, idx === saunaIdx));
+    planColSelect.add(new Option(h, h, idx === planIdx, idx === planIdx));
+  });
+}
 
-    /**
-     * Floor Extraction Rule:
-     * Normalizes full-width characters (４, ６, ７, ８, Ａ-Ｚ) and extracts the first digit:
-     * - 401, ４０１, A401, 4F-01, 4-01 -> 4F (4th Floor)
-     * - 601, 615, B602, 6-05           -> 6F (6th Floor)
-     * - 702, A701, 7-10                -> 7F (7th Floor)
-     * - 801, 8F-03, 8-22               -> 8F (8th Floor)
-     */
-    function extractFloor(unitRaw) {
-      if (!unitRaw) return 'Other';
-      const normalized = normalizeText(unitRaw).trim();
-      if (!normalized) return 'Other';
+function extractFloor(unitRaw) {
+  if (!unitRaw) return 'Other';
+  const normalized = normalizeText(unitRaw).trim();
+  if (!normalized) return 'Other';
 
-      const firstDigitMatch = normalized.match(/\d/);
-      if (firstDigitMatch) {
-        const d = firstDigitMatch[0];
-        if (d === '4') return '4F';
-        if (d === '6') return '6F';
-        if (d === '7') return '7F';
-        if (d === '8') return '8F';
-      }
+  const firstDigitMatch = normalized.match(/\d/);
+  if (firstDigitMatch) {
+    const d = firstDigitMatch[0];
+    if (d === '4') return '4F';
+    if (d === '6') return '6F';
+    if (d === '7') return '7F';
+    if (d === '8') return '8F';
+  }
 
-      return 'Other';
-    }
+  return 'Other';
+}
 
-    const FLOOR_LABELS = {
-      '4F': '4th Floor (4F)',
-      '6F': '6th Floor (6F)',
-      '7F': '7th Floor (7F)',
-      '8F': '8th Floor (8F)',
-      'Other': 'Other Floor'
+const FLOOR_LABELS = {
+  '4F': '4th Floor (4F)',
+  '6F': '6th Floor (6F)',
+  '7F': '7th Floor (7F)',
+  '8F': '8th Floor (8F)',
+  'Other': 'Other Floor'
+};
+
+function classifyGender(val) {
+  if (!val) return 'UNKNOWN';
+  const s = normalizeText(val).trim().toLowerCase();
+  if (s === '男性' || s === '男' || s === 'male' || s === 'm' || s === '1' || s.startsWith('男性') || s.includes('メンズ')) {
+    return 'MALE';
+  }
+  if (s === '女性' || s === '女' || s === 'female' || s === 'f' || s === '2' || s.startsWith('女性') || s.includes('レディース')) {
+    return 'FEMALE';
+  }
+  return 'UNKNOWN';
+}
+
+function classifyUsage(val) {
+  const s = normalizeText(val || '').trim().toLowerCase();
+
+  const isNap =
+    s.includes('仮眠') ||
+    s.includes('昼寝') ||
+    s.includes('ナップ') ||
+    s.includes('nap') ||
+    s.includes('デイユース') ||
+    s.includes('day use') ||
+    s.includes('dayuse') ||
+    s.includes('休憩');
+
+  const hasSauna =
+    s.includes('サウナ') ||
+    s.includes('sauna') ||
+    s.includes('入浴') ||
+    s.includes('風呂') ||
+    s.includes('スパ') ||
+    s.includes('会員') ||
+    s.includes('ビジター');
+
+  const hasShower = s.includes('シャワー') || s.includes('shower');
+
+  if (isNap) {
+    return { category: 'NAP', hasSauna: false, hasShower: false };
+  }
+
+  if (hasSauna || hasShower) {
+    return { category: 'SAUNA_SHOWER', hasSauna, hasShower };
+  }
+
+  return { category: 'STAY', hasSauna: false, hasShower: false };
+}
+
+const ALLOWED_SAUNA_COURSES = [
+  'クイックコース (Quick Course)',
+  '1時間コース (1 Hour Course)',
+  '3時間コース (3 Hour Course)'
+];
+
+function classifyAllowedSaunaCourse(planRaw) {
+  const raw = String(planRaw || '').trim();
+  if (!raw) return null;
+
+  const norm = normalizeText(raw).toLowerCase().replace(/\s+/g, '');
+
+  if (norm.includes('スタンダード') || norm.includes('標準') || norm.includes('standard')) {
+    return null;
+  }
+
+  const isThreeHour =
+    norm.includes('3時間コース') ||
+    norm.includes('3時間') ||
+    norm.includes('180分') ||
+    /(?:^|[^0-9])3(?:hours?|hrs?|h)(?:[^a-z]|$)/i.test(norm);
+
+  const isOneHour =
+    norm.includes('1時間コース') ||
+    norm.includes('1時間') ||
+    norm.includes('60分') ||
+    /(?:^|[^0-9])1(?:hours?|hrs?|h)(?:[^a-z]|$)/i.test(norm);
+
+  const isQuick =
+    norm.includes('クイックコース') ||
+    norm.includes('クイック') ||
+    norm.includes('quick') ||
+    norm.includes('30分') ||
+    norm.includes('45分') ||
+    /(?:^|[^0-9])(?:30|45)(?:mins?|m)(?:[^a-z]|$)/i.test(norm);
+
+  if (isThreeHour) {
+    return { key: '3時間コース (3 Hour Course)', badge: '3時間コース', planText: raw };
+  }
+  if (isOneHour) {
+    return { key: '1時間コース (1 Hour Course)', badge: '1時間コース', planText: raw };
+  }
+  if (isQuick) {
+    return { key: 'クイックコース (Quick Course)', badge: 'クイックコース', planText: raw };
+  }
+
+  return null;
+}
+
+function render() {
+  try {
+    const unitCol = unitColSelect.value;
+    const nameCol = nameColSelect.value;
+    const genderCol = genderColSelect.value;
+    const saunaCol = saunaColSelect.value;
+    const planCol = planColSelect.value;
+    const query = normalizeText(searchInput.value || '').trim().toLowerCase();
+
+    let allMale = 0;
+    let allFemale = 0;
+
+    let stayTotal = 0;
+    let stayMale = 0;
+    let stayFemale = 0;
+
+    let napTotal = 0;
+    let napMale = 0;
+    let napFemale = 0;
+
+    let saunaShowerTotal = 0;
+    let saunaCount = 0;
+    let showerCount = 0;
+    let saunaShowerMale = 0;
+    let saunaShowerFemale = 0;
+    let ignoredSaunaCount = 0;
+
+    const saunaCourseMap = {
+      'クイックコース (Quick Course)': { key: 'クイックコース (Quick Course)', shortTitle: 'クイックコース', total: 0, male: 0, female: 0, guests: [] },
+      '1時間コース (1 Hour Course)': { key: '1時間コース (1 Hour Course)', shortTitle: '1時間コース', total: 0, male: 0, female: 0, guests: [] },
+      '3時間コース (3 Hour Course)': { key: '3時間コース (3 Hour Course)', shortTitle: '3時間コース', total: 0, male: 0, female: 0, guests: [] }
     };
 
-    function classifyGender(val) {
-      if (!val) return 'UNKNOWN';
-      const s = normalizeText(val).trim().toLowerCase();
-      if (s === '男性' || s === '男' || s === 'male' || s === 'm' || s === '1' || s.startsWith('男性') || s.includes('メンズ')) {
-        return 'MALE';
-      }
-      if (s === '女性' || s === '女' || s === 'female' || s === 'f' || s === '2' || s.startsWith('女性') || s.includes('レディース')) {
-        return 'FEMALE';
-      }
-      return 'UNKNOWN';
-    }
+    const stayFloorTotals = { '4F': 0, '6F': 0, '7F': 0, '8F': 0, 'Other': 0 };
 
-    /**
-     * Classifies 利用区分 into:
-     * - NAP: 仮眠, 昼寝, ナップ, nap, デイユース, day use, 休憩
-     * - SAUNA_SHOWER: サウナ/sauna, シャワー/shower, 入浴, 風呂, スパ
-     * - STAY: Overnight stay guests (宿泊, ステイ, stay, -, なし, or any row not marked Nap/Sauna/Shower)
-     */
-    function classifyUsage(val) {
-      const s = normalizeText(val || '').trim().toLowerCase();
+    const processed = rows.map((r, rowIdx) => {
+      const unitRaw = String(r[unitCol] || '').trim() || '-';
+      const guestNameRaw = nameCol ? String(r[nameCol] || '').trim() : '';
+      const displayName = guestNameRaw || `Guest #${rowIdx + 1}`;
+      const floor = extractFloor(unitRaw);
+      const gender = genderCol ? classifyGender(r[genderCol]) : 'UNKNOWN';
+      const categoryRaw = saunaCol ? String(r[saunaCol] || '').trim() : '';
+      const planRaw = planCol ? String(r[planCol] || '').trim() : '';
 
-      const isNap =
-        s.includes('仮眠') ||
-        s.includes('昼寝') ||
-        s.includes('ナップ') ||
-        s.includes('nap') ||
-        s.includes('デイユース') ||
-        s.includes('day use') ||
-        s.includes('dayuse') ||
-        s.includes('休憩');
+      let usage = saunaCol
+        ? classifyUsage(categoryRaw)
+        : { category: 'STAY', hasSauna: false, hasShower: false };
 
-      const hasSauna =
-        s.includes('サウナ') ||
-        s.includes('sauna') ||
-        s.includes('入浴') ||
-        s.includes('風呂') ||
-        s.includes('スパ') ||
-        s.includes('会員') ||
-        s.includes('ビジター');
-
-      const hasShower = s.includes('シャワー') || s.includes('shower');
-
-      if (isNap) {
-        return {
-          category: 'NAP',
-          hasSauna: false,
-          hasShower: false
-        };
+      if (usage.category === 'STAY' && !categoryRaw && planRaw) {
+        const planUsage = classifyUsage(planRaw);
+        if (planUsage.category !== 'STAY') {
+          usage = planUsage;
+        }
       }
 
-      if (hasSauna || hasShower) {
-        return {
-          category: 'SAUNA_SHOWER',
-          hasSauna,
-          hasShower
-        };
+      let finalCategory = usage.category;
+      let courseInfo = { key: '', badge: '', planText: planRaw || '-' };
+
+      if (usage.category === 'NAP') {
+        napTotal++;
+        if (gender === 'MALE') { allMale++; napMale++; }
+        else if (gender === 'FEMALE') { allFemale++; napFemale++; }
+      } else if (usage.category === 'SAUNA_SHOWER') {
+        const allowedCourse = classifyAllowedSaunaCourse(planRaw);
+        if (allowedCourse) {
+          courseInfo = allowedCourse;
+          saunaShowerTotal++;
+          if (usage.hasSauna) saunaCount++;
+          if (usage.hasShower) showerCount++;
+          if (gender === 'MALE') { allMale++; saunaShowerMale++; }
+          else if (gender === 'FEMALE') { allFemale++; saunaShowerFemale++; }
+
+          const bucket = saunaCourseMap[allowedCourse.key];
+          bucket.total++;
+          if (gender === 'MALE') bucket.male++;
+          else if (gender === 'FEMALE') bucket.female++;
+          bucket.guests.push({
+            name: displayName,
+            hasRealName: Boolean(guestNameRaw),
+            unit: unitRaw,
+            gender,
+            planRaw: planRaw || allowedCourse.badge
+          });
+        } else {
+          finalCategory = 'IGNORED_SAUNA';
+          ignoredSaunaCount++;
+        }
+      } else {
+        stayTotal++;
+        stayFloorTotals[floor] = (stayFloorTotals[floor] || 0) + 1;
+        if (gender === 'MALE') { allMale++; stayMale++; }
+        else if (gender === 'FEMALE') { allFemale++; stayFemale++; }
       }
 
       return {
-        category: 'STAY',
-        hasSauna: false,
-        hasShower: false
+        rowNum: rowIdx + 1,
+        unit: unitRaw,
+        guestName: guestNameRaw,
+        displayName,
+        floor,
+        gender,
+        categoryRaw,
+        planRaw,
+        courseKey: courseInfo.key,
+        courseBadge: courseInfo.badge,
+        category: finalCategory,
+        hasSauna: usage.hasSauna,
+        hasShower: usage.hasShower
       };
+    });
+
+    const courseList = ALLOWED_SAUNA_COURSES.map(k => saunaCourseMap[k]);
+    const activeTotal = rows.length - ignoredSaunaCount;
+
+    overallCards.innerHTML = `
+      <div class="metric-card">
+        <div class="metric-label c-indigo">Stay Guests (宿泊)</div>
+        <div class="metric-value">${stayTotal}</div>
+        <div class="metric-sub">
+          <span class="c-sky">Male: ${stayMale}</span>
+          <span>•</span>
+          <span class="c-rose">Female: ${stayFemale}</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label c-purple">Male / Female (Active Guests: ${activeTotal})</div>
+        <div class="metric-value">
+          <span class="c-sky">${allMale}</span>
+          <span style="color: var(--text-muted); font-size: 22px;"> / </span>
+          <span class="c-rose">${allFemale}</span>
+        </div>
+        <div class="metric-sub">
+          <span class="c-sky">Male (男性): ${allMale}</span>
+          <span>•</span>
+          <span class="c-rose">Female (女性): ${allFemale}</span>
+        </div>
+      </div>
+
+      <div id="saunaSummaryCard" class="metric-card clickable ${isCoursePanelOpen ? 'active-card' : ''}" role="button" tabindex="0" aria-expanded="${isCoursePanelOpen}">
+        <div class="metric-label c-amber">Sauna / Shower (クイック • 1時間 • 3時間)</div>
+        <div class="metric-value c-amber">${saunaShowerTotal}</div>
+        <div class="metric-sub">
+          <span>Sauna: ${saunaCount}</span>
+          <span>•</span>
+          <span>Shower: ${showerCount}</span>
+          <span>•</span>
+          <span class="c-sky">M: ${saunaShowerMale}</span>
+          <span>/</span>
+          <span class="c-rose">F: ${saunaShowerFemale}</span>
+        </div>
+        <div class="card-toggle-hint">
+          <span>${ignoredSaunaCount > 0 ? `${ignoredSaunaCount} スタンダード/other ignored` : 'Courses & Guest Names'}</span>
+          <span>${isCoursePanelOpen ? 'Hide ▲' : 'Show Names ▼'}</span>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-label c-emerald">Nap Guests (仮眠 / デイユース)</div>
+        <div class="metric-value c-emerald">${napTotal}</div>
+        <div class="metric-sub">
+          <span class="c-sky">Male: ${napMale}</span>
+          <span>•</span>
+          <span class="c-rose">Female: ${napFemale}</span>
+        </div>
+      </div>
+    `;
+
+    const saunaSummaryCard = document.getElementById('saunaSummaryCard');
+    if (saunaSummaryCard) {
+      const toggleCourses = () => {
+        isCoursePanelOpen = !isCoursePanelOpen;
+        render();
+        if (isCoursePanelOpen) {
+          saunaCoursePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+      saunaSummaryCard.addEventListener('click', toggleCourses);
+      saunaSummaryCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleCourses();
+        }
+      });
     }
 
-    /**
-     * Classifies Sauna / Shower plan names strictly into the 3 allowed Japanese Katakana/Kanji courses:
-     * 1. クイックコース (Quick Course): クイックコース, ｸｲｯｸｺｰｽ, クイック, quick, 30分, 45分
-     * 2. 1時間コース (1 Hour Course): 1時間コース, １時間コース, 1時間, １時間, 60分, ６０分, 1hour, 1h
-     * 3. 3時間コース (3 Hour Course): 3時間コース, ３時間コース, 3時間, ３時間, 180分, １８０分, 3hour, 3h
-     * Returns null for スタンダードプラン / 標準プラン or any other unlisted plan so they are ignored.
-     */
-    const ALLOWED_SAUNA_COURSES = [
-      'クイックコース (Quick Course)',
-      '1時間コース (1 Hour Course)',
-      '3時間コース (3 Hour Course)'
-    ];
+    if (isCoursePanelOpen) {
+      saunaCoursePanel.classList.remove('hidden');
+      courseCards.innerHTML = courseList.map(c => {
+        const isSelected = activeFilter === 'SAUNA_SHOWER' && activeCourseFilter === c.key;
+        const guestsHtml = c.guests.length > 0
+          ? c.guests.map(g => {
+              const gBadge = g.gender === 'MALE'
+                ? `<span class="c-sky">M</span>`
+                : (g.gender === 'FEMALE' ? `<span class="c-rose">F</span>` : '');
+              const unitTag = g.unit && g.unit !== '-' ? `#${escapeHtml(g.unit)}` : '';
+              return `
+                <div class="course-guest-item">
+                  <span class="course-guest-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
+                  <span class="course-guest-meta">${gBadge}${gBadge && unitTag ? ' • ' : ''}${unitTag}</span>
+                </div>
+              `;
+            }).join('')
+          : `<div class="course-sub" style="padding: 6px 0;">No guests on this course</div>`;
 
-    function classifyAllowedSaunaCourse(planRaw) {
-      const raw = String(planRaw || '').trim();
-      if (!raw) return null;
-
-      // Normalize full-width digits/letters and half-width Katakana (ｸｲｯｸｺｰｽ -> クイックコース, １時間 -> 1時間)
-      const norm = normalizeText(raw).toLowerCase().replace(/\s+/g, '');
-
-      // Explicitly ignore Standard plans (スタンダードプラン, 標準プラン, standard)
-      if (norm.includes('スタンダード') || norm.includes('標準') || norm.includes('standard')) {
-        return null;
-      }
-
-      // Check 3時間コース (3時間コース, ３時間コース, 3時間, 180分, 3hour, 3h)
-      const isThreeHour =
-        norm.includes('3時間コース') ||
-        norm.includes('3時間') ||
-        norm.includes('180分') ||
-        /(?:^|[^0-9])3(?:hours?|hrs?|h)(?:[^a-z]|$)/i.test(norm);
-
-      // Check 1時間コース (1時間コース, １時間コース, 1時間, 60分, 1hour, 1h)
-      const isOneHour =
-        norm.includes('1時間コース') ||
-        norm.includes('1時間') ||
-        norm.includes('60分') ||
-        /(?:^|[^0-9])1(?:hours?|hrs?|h)(?:[^a-z]|$)/i.test(norm);
-
-      // Check クイックコース (クイックコース, ｸｲｯｸｺｰｽ, クイック, quick, 30分, 45分)
-      const isQuick =
-        norm.includes('クイックコース') ||
-        norm.includes('クイック') ||
-        norm.includes('quick') ||
-        norm.includes('30分') ||
-        norm.includes('45分') ||
-        /(?:^|[^0-9])(?:30|45)(?:mins?|m)(?:[^a-z]|$)/i.test(norm);
-
-      if (isThreeHour) {
-        return {
-          key: '3時間コース (3 Hour Course)',
-          badge: '3時間コース',
-          planText: raw
-        };
-      }
-      if (isOneHour) {
-        return {
-          key: '1時間コース (1 Hour Course)',
-          badge: '1時間コース',
-          planText: raw
-        };
-      }
-      if (isQuick) {
-        return {
-          key: 'クイックコース (Quick Course)',
-          badge: 'クイックコース',
-          planText: raw
-        };
-      }
-
-      return null;
-    }
-
-    function render() {
-      try {
-        const unitCol = unitColSelect.value;
-        const nameCol = nameColSelect.value;
-        const genderCol = genderColSelect.value;
-        const saunaCol = saunaColSelect.value;
-        const planCol = planColSelect.value;
-        const query = normalizeText(searchInput.value || '').trim().toLowerCase();
-
-        let allMale = 0;
-        let allFemale = 0;
-
-        let stayTotal = 0;
-        let stayMale = 0;
-        let stayFemale = 0;
-
-        let napTotal = 0;
-        let napMale = 0;
-        let napFemale = 0;
-
-        let saunaShowerTotal = 0;
-        let saunaCount = 0;
-        let showerCount = 0;
-        let saunaShowerMale = 0;
-        let saunaShowerFemale = 0;
-        let ignoredSaunaCount = 0;
-
-        // Pre-initialize the 3 allowed Sauna/Shower course buckets (storing both counts and guest names)
-        const saunaCourseMap = {
-          'クイックコース (Quick Course)': { key: 'クイックコース (Quick Course)', shortTitle: 'クイックコース', total: 0, male: 0, female: 0, guests: [] },
-          '1時間コース (1 Hour Course)': { key: '1時間コース (1 Hour Course)', shortTitle: '1時間コース', total: 0, male: 0, female: 0, guests: [] },
-          '3時間コース (3 Hour Course)': { key: '3時間コース (3 Hour Course)', shortTitle: '3時間コース', total: 0, male: 0, female: 0, guests: [] }
-        };
-
-        // Floor counts track ONLY overnight Stay guests
-        const stayFloorTotals = {
-          '4F': 0,
-          '6F': 0,
-          '7F': 0,
-          '8F': 0,
-          'Other': 0
-        };
-
-        const processed = rows.map((r, rowIdx) => {
-          const unitRaw = String(r[unitCol] || '').trim() || '-';
-          const guestNameRaw = nameCol ? String(r[nameCol] || '').trim() : '';
-          const displayName = guestNameRaw || `Guest #${rowIdx + 1}`;
-          const floor = extractFloor(unitRaw);
-          const gender = genderCol ? classifyGender(r[genderCol]) : 'UNKNOWN';
-          const categoryRaw = saunaCol ? String(r[saunaCol] || '').trim() : '';
-          const planRaw = planCol ? String(r[planCol] || '').trim() : '';
-
-          let usage = saunaCol
-            ? classifyUsage(categoryRaw)
-            : { category: 'STAY', hasSauna: false, hasShower: false };
-
-          if (usage.category === 'STAY' && !categoryRaw && planRaw) {
-            const planUsage = classifyUsage(planRaw);
-            if (planUsage.category !== 'STAY') {
-              usage = planUsage;
-            }
-          }
-
-          let finalCategory = usage.category;
-          let courseInfo = { key: '', badge: '', planText: planRaw || '-' };
-
-          if (usage.category === 'NAP') {
-            napTotal++;
-            if (gender === 'MALE') { allMale++; napMale++; }
-            else if (gender === 'FEMALE') { allFemale++; napFemale++; }
-          } else if (usage.category === 'SAUNA_SHOWER') {
-            // Strictly allow only Quick Course, 1 Hour Course, and 3 Hour Course; ignore Standard/other plans
-            const allowedCourse = classifyAllowedSaunaCourse(planRaw);
-            if (allowedCourse) {
-              courseInfo = allowedCourse;
-              saunaShowerTotal++;
-              if (usage.hasSauna) saunaCount++;
-              if (usage.hasShower) showerCount++;
-              if (gender === 'MALE') { allMale++; saunaShowerMale++; }
-              else if (gender === 'FEMALE') { allFemale++; saunaShowerFemale++; }
-
-              const bucket = saunaCourseMap[allowedCourse.key];
-              bucket.total++;
-              if (gender === 'MALE') bucket.male++;
-              else if (gender === 'FEMALE') bucket.female++;
-              bucket.guests.push({
-                name: displayName,
-                hasRealName: Boolean(guestNameRaw),
-                unit: unitRaw,
-                gender,
-                planRaw: planRaw || allowedCourse.badge
-              });
-            } else {
-              // Standard or unlisted plan on a Sauna/Shower row: exclude from Sauna/Shower, Stay, and Active Male/Female
-              finalCategory = 'IGNORED_SAUNA';
-              ignoredSaunaCount++;
-            }
-          } else {
-            // Overnight Stay Guest
-            stayTotal++;
-            stayFloorTotals[floor] = (stayFloorTotals[floor] || 0) + 1;
-            if (gender === 'MALE') { allMale++; stayMale++; }
-            else if (gender === 'FEMALE') { allFemale++; stayFemale++; }
-          }
-
-          return {
-            rowNum: rowIdx + 1,
-            unit: unitRaw,
-            guestName: guestNameRaw,
-            displayName,
-            floor,
-            gender,
-            categoryRaw,
-            planRaw,
-            courseKey: courseInfo.key,
-            courseBadge: courseInfo.badge,
-            category: finalCategory,
-            hasSauna: usage.hasSauna,
-            hasShower: usage.hasShower
-          };
-        });
-
-        const courseList = ALLOWED_SAUNA_COURSES.map(k => saunaCourseMap[k]);
-        const activeTotal = rows.length - ignoredSaunaCount;
-
-        // 1. Render Top 4 Summary Cards: Stay Guests, Male / Female (Active Guests), Sauna / Shower (Clickable), Nap Guests
-        overallCards.innerHTML = `
-          <div class="metric-card">
-            <div class="metric-label c-indigo">Stay Guests (宿泊)</div>
-            <div class="metric-value">${stayTotal}</div>
-            <div class="metric-sub">
-              <span class="c-sky">Male: ${stayMale}</span>
-              <span>•</span>
-              <span class="c-rose">Female: ${stayFemale}</span>
+        return `
+          <div class="course-card ${isSelected ? 'selected-course' : ''}" data-course="${escapeHtml(c.key)}">
+            <div class="course-title">${escapeHtml(c.key)}</div>
+            <div class="course-count">${c.total} <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">people</span></div>
+            <div class="course-sub">
+              <span class="c-sky">Male: ${c.male}</span> • <span class="c-rose">Female: ${c.female}</span>
             </div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-label c-purple">Male / Female (Active Guests: ${activeTotal})</div>
-            <div class="metric-value">
-              <span class="c-sky">${allMale}</span>
-              <span style="color: var(--text-muted); font-size: 22px;"> / </span>
-              <span class="c-rose">${allFemale}</span>
-            </div>
-            <div class="metric-sub">
-              <span class="c-sky">Male (男性): ${allMale}</span>
-              <span>•</span>
-              <span class="c-rose">Female (女性): ${allFemale}</span>
-            </div>
-          </div>
-
-          <div id="saunaSummaryCard" class="metric-card clickable ${isCoursePanelOpen ? 'active-card' : ''}" role="button" tabindex="0" aria-expanded="${isCoursePanelOpen}">
-            <div class="metric-label c-amber">Sauna / Shower (クイック • 1時間 • 3時間)</div>
-            <div class="metric-value c-amber">${saunaShowerTotal}</div>
-            <div class="metric-sub">
-              <span>Sauna: ${saunaCount}</span>
-              <span>•</span>
-              <span>Shower: ${showerCount}</span>
-              <span>•</span>
-              <span class="c-sky">M: ${saunaShowerMale}</span>
-              <span>/</span>
-              <span class="c-rose">F: ${saunaShowerFemale}</span>
-            </div>
-            <div class="card-toggle-hint">
-              <span>${ignoredSaunaCount > 0 ? `${ignoredSaunaCount} スタンダード/other ignored` : 'Courses & Guest Names'}</span>
-              <span>${isCoursePanelOpen ? 'Hide ▲' : 'Show Names ▼'}</span>
-            </div>
-          </div>
-
-          <div class="metric-card">
-            <div class="metric-label c-emerald">Nap Guests (仮眠 / デイユース)</div>
-            <div class="metric-value c-emerald">${napTotal}</div>
-            <div class="metric-sub">
-              <span class="c-sky">Male: ${napMale}</span>
-              <span>•</span>
-              <span class="c-rose">Female: ${napFemale}</span>
+            <div class="course-guest-list">
+              ${guestsHtml}
             </div>
           </div>
         `;
+      }).join('');
 
-        const saunaSummaryCard = document.getElementById('saunaSummaryCard');
-        if (saunaSummaryCard) {
-          const toggleCourses = () => {
-            isCoursePanelOpen = !isCoursePanelOpen;
-            render();
-            if (isCoursePanelOpen) {
-              saunaCoursePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-          };
-          saunaSummaryCard.addEventListener('click', toggleCourses);
-          saunaSummaryCard.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggleCourses();
-            }
-          });
-        }
-
-        // 1B. Render Expandable Sauna Course & Guest Names Panel (Quick Course, 1 Hour Course, 3 Hour Course)
-        if (isCoursePanelOpen) {
-          saunaCoursePanel.classList.remove('hidden');
-          courseCards.innerHTML = courseList.map(c => {
-            const isSelected = activeFilter === 'SAUNA_SHOWER' && activeCourseFilter === c.key;
-            const guestsHtml = c.guests.length > 0
-              ? c.guests.map(g => {
-                  const gBadge = g.gender === 'MALE'
-                    ? `<span class="c-sky">M</span>`
-                    : (g.gender === 'FEMALE' ? `<span class="c-rose">F</span>` : '');
-                  const unitTag = g.unit && g.unit !== '-' ? `#${escapeHtml(g.unit)}` : '';
-                  return `
-                    <div class="course-guest-item">
-                      <span class="course-guest-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
-                      <span class="course-guest-meta">${gBadge}${gBadge && unitTag ? ' • ' : ''}${unitTag}</span>
-                    </div>
-                  `;
-                }).join('')
-              : `<div class="course-sub" style="padding: 6px 0;">No guests on this course</div>`;
-
-            return `
-              <div class="course-card ${isSelected ? 'selected-course' : ''}" data-course="${escapeHtml(c.key)}">
-                <div class="course-title">${escapeHtml(c.key)}</div>
-                <div class="course-count">${c.total} <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">people</span></div>
-                <div class="course-sub">
-                  <span class="c-sky">Male: ${c.male}</span> • <span class="c-rose">Female: ${c.female}</span>
-                </div>
-                <div class="course-guest-list">
-                  ${guestsHtml}
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          courseCards.querySelectorAll('.course-card').forEach(cardEl => {
-            cardEl.addEventListener('click', () => {
-              const clickedKey = cardEl.getAttribute('data-course');
-              if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter === clickedKey) {
-                activeCourseFilter = 'ALL';
-              } else {
-                activeFilter = 'SAUNA_SHOWER';
-                activeCourseFilter = clickedKey;
-              }
-              render();
-            });
-          });
-        } else {
-          saunaCoursePanel.classList.add('hidden');
-        }
-
-        // Plain-text Sauna Course + Guest Names list for Copy Sauna List button
-        saunaRosterText = [
-          `Sauna / Shower Courses (${saunaShowerTotal} people):`,
-          ...courseList.map(c => {
-            const namesLine = c.guests.length > 0
-              ? c.guests.map(g => `    • ${g.name}${g.unit && g.unit !== '-' ? ` (${g.unit})` : ''}`).join('\n')
-              : '    • None';
-            return `  ${c.key}: ${c.total} people (M: ${c.male}, F: ${c.female})\n${namesLine}`;
-          })
-        ].join('\n');
-
-        // 2. Render Floor Breakdown Cards (4F, 6F, 7F, 8F - Stay Guests ONLY: Floor Name & People Count ONLY)
-        const floorKeys = ['4F', '6F', '7F', '8F'];
-        if (stayFloorTotals['Other'] > 0) {
-          floorKeys.push('Other');
-        }
-
-        floorCards.innerHTML = floorKeys.map(fk => {
-          const count = stayFloorTotals[fk] || 0;
-          const title = FLOOR_LABELS[fk] || fk;
-          return `
-            <div class="floor-card">
-              <div class="floor-name">${title}</div>
-              <div class="floor-total">${count} <span>people</span></div>
-            </div>
-          `;
-        }).join('');
-
-        // Plain-text summary for Copy Summary button
-        summaryReportText = [
-          `Active Guests: ${activeTotal} (Male: ${allMale} | Female: ${allFemale})`,
-          `Stay Guests (宿泊): ${stayTotal} (Male: ${stayMale} | Female: ${stayFemale})`,
-          ...floorKeys.map(fk => `${FLOOR_LABELS[fk] || fk}: ${stayFloorTotals[fk] || 0} people`),
-          `Nap Guests (仮眠): ${napTotal} (Male: ${napMale} | Female: ${napFemale})`,
-          saunaRosterText
-        ].join('\n');
-
-        // Build live token map for the Japanese Outlook Daily Report template
-        const quickBucket = saunaCourseMap['クイックコース (Quick Course)'];
-        const oneHourBucket = saunaCourseMap['1時間コース (1 Hour Course)'];
-        const threeHourBucket = saunaCourseMap['3時間コース (3 Hour Course)'];
-
-        const saunaNamesFormatted = courseList.map(c => {
-          const namesStr = c.guests.length > 0
-            ? c.guests.map(g => g.name).join('、')
-            : 'なし';
-          return `  ・${c.shortTitle}（${c.total}名）：${namesStr}`;
-        }).join('\n');
-
-        latestReportTokens = {
-          '{DATE}': getJapaneseTodayString(),
-          '{STAY}': String(stayTotal),
-          '{STAY_MALE}': String(stayMale),
-          '{STAY_FEMALE}': String(stayFemale),
-          '{4F}': String(stayFloorTotals['4F'] || 0),
-          '{6F}': String(stayFloorTotals['6F'] || 0),
-          '{7F}': String(stayFloorTotals['7F'] || 0),
-          '{8F}': String(stayFloorTotals['8F'] || 0),
-          '{NAP}': String(napTotal),
-          '{NAP_MALE}': String(napMale),
-          '{NAP_FEMALE}': String(napFemale),
-          '{SAUNA}': String(saunaShowerTotal),
-          '{SAUNA_MALE}': String(saunaShowerMale),
-          '{SAUNA_FEMALE}': String(saunaShowerFemale),
-          '{QUICK}': String(quickBucket ? quickBucket.total : 0),
-          '{1H}': String(oneHourBucket ? oneHourBucket.total : 0),
-          '{3H}': String(threeHourBucket ? threeHourBucket.total : 0),
-          '{SAUNA_NAMES}': saunaNamesFormatted,
-          '{MALE}': String(allMale),
-          '{FEMALE}': String(allFemale),
-          '{TOTAL}': String(activeTotal)
-        };
-        updateOutlookPreview();
-
-        // 3. Render Filter Tabs
-        const tabDefinitions = [
-          { key: 'ALL', label: `All Active (${activeTotal})` },
-          { key: 'STAY', label: `Stay (${stayTotal})` },
-          { key: '4F', label: `4F (${stayFloorTotals['4F'] || 0})` },
-          { key: '6F', label: `6F (${stayFloorTotals['6F'] || 0})` },
-          { key: '7F', label: `7F (${stayFloorTotals['7F'] || 0})` },
-          { key: '8F', label: `8F (${stayFloorTotals['8F'] || 0})` },
-          { key: 'SAUNA_SHOWER', label: `Sauna / Shower (${saunaShowerTotal})` },
-          { key: 'NAP', label: `Nap (${napTotal})` },
-          ...(ignoredSaunaCount > 0 ? [{ key: 'IGNORED_SAUNA', label: `Ignored Plan (${ignoredSaunaCount})` }] : [])
-        ];
-
-        let tabsHtml = tabDefinitions.map(tab => {
-          const isActive = activeFilter === tab.key && (tab.key !== 'SAUNA_SHOWER' || activeCourseFilter === 'ALL');
-          return `<button type="button" class="tab-btn ${isActive ? 'active' : ''}" data-filter="${tab.key}">${tab.label}</button>`;
-        }).join('');
-
-        if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter !== 'ALL') {
-          tabsHtml += `<button type="button" class="tab-btn active" id="clearCourseFilterBtn">Course: ${escapeHtml(activeCourseFilter)} ✕</button>`;
-        }
-
-        filterTabs.innerHTML = tabsHtml;
-
-        filterTabs.querySelectorAll('.tab-btn[data-filter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            activeFilter = btn.getAttribute('data-filter');
+      courseCards.querySelectorAll('.course-card').forEach(cardEl => {
+        cardEl.addEventListener('click', () => {
+          const clickedKey = cardEl.getAttribute('data-course');
+          if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter === clickedKey) {
             activeCourseFilter = 'ALL';
-            render();
-          });
+          } else {
+            activeFilter = 'SAUNA_SHOWER';
+            activeCourseFilter = clickedKey;
+          }
+          render();
         });
+      });
+    } else {
+      saunaCoursePanel.classList.add('hidden');
+    }
 
-        const clearCourseFilterBtn = document.getElementById('clearCourseFilterBtn');
-        if (clearCourseFilterBtn) {
-          clearCourseFilterBtn.addEventListener('click', () => {
-            activeCourseFilter = 'ALL';
-            render();
-          });
-        }
-        // 4. Filter and Render 8-Column Verification Table
-        const floorFilterKeys = ['4F', '6F', '7F', '8F'];
-        const filteredRows = processed.filter(item => {
-          if (activeFilter === 'ALL') {
-            if (item.category === 'IGNORED_SAUNA') return false;
-          } else if (floorFilterKeys.includes(activeFilter)) {
-            if (item.category !== 'STAY' || item.floor !== activeFilter) return false;
-          } else if (item.category !== activeFilter) {
-            return false;
-          }
-          if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter !== 'ALL' && item.courseKey !== activeCourseFilter) {
-            return false;
-          }
-          if (query) {
-            const hay = normalizeText(
-              `${item.guestName} ${item.unit} ${item.floor} ${item.planRaw} ${item.courseKey} ${item.categoryRaw}`
-            ).toLowerCase();
-            if (!hay.includes(query)) return false;
-          }
-          return true;
-        });
+    saunaRosterText = [
+      `Sauna / Shower Courses (${saunaShowerTotal} people):`,
+      ...courseList.map(c => {
+        const namesLine = c.guests.length > 0
+          ? c.guests.map(g => `    • ${g.name}${g.unit && g.unit !== '-' ? ` (${g.unit})` : ''}`).join('\n')
+          : '    • None';
+        return `  ${c.key}: ${c.total} people (M: ${c.male}, F: ${c.female})\n${namesLine}`;
+      })
+    ].join('\n');
 
-        rowCountLabel.textContent = `Showing ${filteredRows.length} of ${processed.length} rows`;
+    const floorKeys = ['4F', '6F', '7F', '8F'];
+    if (stayFloorTotals['Other'] > 0) {
+      floorKeys.push('Other');
+    }
 
-        if (filteredRows.length === 0) {
-          tableBody.innerHTML = `
-            <tr>
-              <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">
-                No guests in this filter.
-              </td>
-            </tr>
-          `;
-          return;
-        }
+    floorCards.innerHTML = floorKeys.map(fk => {
+      const count = stayFloorTotals[fk] || 0;
+      const title = FLOOR_LABELS[fk] || fk;
+      return `
+        <div class="floor-card">
+          <div class="floor-name">${title}</div>
+          <div class="floor-total">${count} <span>people</span></div>
+        </div>
+      `;
+    }).join('');
 
-        tableBody.innerHTML = filteredRows.map(item => {
-          let categoryBadge = `<span class="pill pill-indigo">Stay (宿泊)</span>`;
-          if (item.category === 'NAP') {
-            categoryBadge = `<span class="pill pill-emerald">Nap (仮眠)</span>`;
-          } else if (item.category === 'SAUNA_SHOWER') {
-            const label = item.hasSauna && item.hasShower
-              ? 'Sauna & Shower'
-              : (item.hasSauna ? 'Sauna' : 'Shower');
-            categoryBadge = `<span class="pill pill-amber">${label}</span>`;
-          } else if (item.category === 'IGNORED_SAUNA') {
-            categoryBadge = `<span class="pill pill-muted">Ignored (Standard/Other)</span>`;
-          }
+    summaryReportText = [
+      `Active Guests: ${activeTotal} (Male: ${allMale} | Female: ${allFemale})`,
+      `Stay Guests (宿泊): ${stayTotal} (Male: ${stayMale} | Female: ${stayFemale})`,
+      ...floorKeys.map(fk => `${FLOOR_LABELS[fk] || fk}: ${stayFloorTotals[fk] || 0} people`),
+      `Nap Guests (仮眠): ${napTotal} (Male: ${napMale} | Female: ${napFemale})`,
+      saunaRosterText
+    ].join('\n');
 
-          let genderHtml = `<span class="pill pill-muted">-</span>`;
-          if (item.gender === 'MALE') {
-            genderHtml = `<span class="pill pill-sky">Male (男性)</span>`;
-          } else if (item.gender === 'FEMALE') {
-            genderHtml = `<span class="pill pill-rose">Female (女性)</span>`;
-          }
+    const quickBucket = saunaCourseMap['クイックコース (Quick Course)'];
+    const oneHourBucket = saunaCourseMap['1時間コース (1 Hour Course)'];
+    const threeHourBucket = saunaCourseMap['3時間コース (3 Hour Course)'];
 
-          const floorText = item.category === 'STAY'
-            ? escapeHtml(FLOOR_LABELS[item.floor] || item.floor)
-            : `<span style="color: var(--text-muted);">${escapeHtml(FLOOR_LABELS[item.floor] || item.floor)}</span>`;
+    const saunaNamesFormatted = courseList.map(c => {
+      const namesStr = c.guests.length > 0
+        ? c.guests.map(g => g.name).join('、')
+        : 'なし';
+      return `  ・${c.shortTitle}（${c.total}名）：${namesStr}`;
+    }).join('\n');
 
-          const courseCellHtml = item.category === 'SAUNA_SHOWER'
-            ? `<span class="pill pill-amber">${escapeHtml(item.courseBadge)}</span> <span style="color: var(--text-muted); font-size: 12px; margin-left: 6px;">${escapeHtml(item.planRaw || '')}</span>`
-            : `<span style="color: var(--text-muted); font-size: 12px;">${escapeHtml(item.planRaw || '-')}</span>`;
+    latestReportTokens = {
+      '{DATE}': getJapaneseTodayString(),
+      '{STAY}': String(stayTotal),
+      '{STAY_MALE}': String(stayMale),
+      '{STAY_FEMALE}': String(stayFemale),
+      '{4F}': String(stayFloorTotals['4F'] || 0),
+      '{6F}': String(stayFloorTotals['6F'] || 0),
+      '{7F}': String(stayFloorTotals['7F'] || 0),
+      '{8F}': String(stayFloorTotals['8F'] || 0),
+      '{NAP}': String(napTotal),
+      '{NAP_MALE}': String(napMale),
+      '{NAP_FEMALE}': String(napFemale),
+      '{SAUNA}': String(saunaShowerTotal),
+      '{SAUNA_MALE}': String(saunaShowerMale),
+      '{SAUNA_FEMALE}': String(saunaShowerFemale),
+      '{QUICK}': String(quickBucket ? quickBucket.total : 0),
+      '{1H}': String(oneHourBucket ? oneHourBucket.total : 0),
+      '{3H}': String(threeHourBucket ? threeHourBucket.total : 0),
+      '{SAUNA_NAMES}': saunaNamesFormatted,
+      '{MALE}': String(allMale),
+      '{FEMALE}': String(allFemale),
+      '{TOTAL}': String(activeTotal)
+    };
+    window.lastStats = { stayTotal, stayMale, stayFemale };
+    Object.assign(latestReportTokens, window.buildManualTokens ? window.buildManualTokens() : {});
+    updateOutlookPreview();
 
-          return `
-            <tr>
-              <td style="color: var(--text-muted); font-size: 12px;">${item.rowNum}</td>
-              <td>${categoryBadge}</td>
-              <td style="font-weight: 700; color: var(--indigo);">${floorText}</td>
-              <td style="font-family: ui-monospace, monospace; font-weight: 600;">${escapeHtml(item.unit)}</td>
-              <td style="font-weight: 600;">${escapeHtml(item.guestName || '-')}</td>
-              <td>${genderHtml}</td>
-              <td>${courseCellHtml}</td>
-              <td style="color: var(--text-muted); font-size: 12px;">${escapeHtml(item.categoryRaw || '-')}</td>
-            </tr>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error(err);
-        showStatus(`Display error: ${err.message}`, true);
+    const tabDefinitions = [
+      { key: 'ALL', label: `All Active (${activeTotal})` },
+      { key: 'STAY', label: `Stay (${stayTotal})` },
+      { key: '4F', label: `4F (${stayFloorTotals['4F'] || 0})` },
+      { key: '6F', label: `6F (${stayFloorTotals['6F'] || 0})` },
+      { key: '7F', label: `7F (${stayFloorTotals['7F'] || 0})` },
+      { key: '8F', label: `8F (${stayFloorTotals['8F'] || 0})` },
+      { key: 'SAUNA_SHOWER', label: `Sauna / Shower (${saunaShowerTotal})` },
+      { key: 'NAP', label: `Nap (${napTotal})` },
+      ...(ignoredSaunaCount > 0 ? [{ key: 'IGNORED_SAUNA', label: `Ignored Plan (${ignoredSaunaCount})` }] : [])
+    ];
+
+    let tabsHtml = tabDefinitions.map(tab => {
+      const isActive = activeFilter === tab.key && (tab.key !== 'SAUNA_SHOWER' || activeCourseFilter === 'ALL');
+      return `<button type="button" class="tab-btn ${isActive ? 'active' : ''}" data-filter="${tab.key}">${tab.label}</button>`;
+    }).join('');
+
+    if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter !== 'ALL') {
+      tabsHtml += `<button type="button" class="tab-btn active" id="clearCourseFilterBtn">Course: ${escapeHtml(activeCourseFilter)} ✕</button>`;
+    }
+
+    filterTabs.innerHTML = tabsHtml;
+
+    filterTabs.querySelectorAll('.tab-btn[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.getAttribute('data-filter');
+        activeCourseFilter = 'ALL';
+        render();
+      });
+    });
+
+    const clearCourseFilterBtn = document.getElementById('clearCourseFilterBtn');
+    if (clearCourseFilterBtn) {
+      clearCourseFilterBtn.addEventListener('click', () => {
+        activeCourseFilter = 'ALL';
+        render();
+      });
+    }
+
+    const floorFilterKeys = ['4F', '6F', '7F', '8F'];
+    const filteredRows = processed.filter(item => {
+      if (activeFilter === 'ALL') {
+        if (item.category === 'IGNORED_SAUNA') return false;
+      } else if (floorFilterKeys.includes(activeFilter)) {
+        if (item.category !== 'STAY' || item.floor !== activeFilter) return false;
+      } else if (item.category !== activeFilter) {
+        return false;
       }
+      if (activeFilter === 'SAUNA_SHOWER' && activeCourseFilter !== 'ALL' && item.courseKey !== activeCourseFilter) {
+        return false;
+      }
+      if (query) {
+        const hay = normalizeText(
+          `${item.guestName} ${item.unit} ${item.floor} ${item.planRaw} ${item.courseKey} ${item.categoryRaw}`
+        ).toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    rowCountLabel.textContent = `Showing ${filteredRows.length} of ${processed.length} rows`;
+
+    if (filteredRows.length === 0) {
+      tableBody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 24px; color: var(--text-muted);">
+            No guests in this filter.
+          </td>
+        </tr>
+      `;
+      return;
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-  </script>
+    tableBody.innerHTML = filteredRows.map(item => {
+      let categoryBadge = `<span class="pill pill-indigo">Stay (宿泊)</span>`;
+      if (item.category === 'NAP') {
+        categoryBadge = `<span class="pill pill-emerald">Nap (仮眠)</span>`;
+      } else if (item.category === 'SAUNA_SHOWER') {
+        const label = item.hasSauna && item.hasShower
+          ? 'Sauna & Shower'
+          : (item.hasSauna ? 'Sauna' : 'Shower');
+        categoryBadge = `<span class="pill pill-amber">${label}</span>`;
+      } else if (item.category === 'IGNORED_SAUNA') {
+        categoryBadge = `<span class="pill pill-muted">Ignored (Standard/Other)</span>`;
+      }
+
+      let genderHtml = `<span class="pill pill-muted">-</span>`;
+      if (item.gender === 'MALE') {
+        genderHtml = `<span class="pill pill-sky">Male (男性)</span>`;
+      } else if (item.gender === 'FEMALE') {
+        genderHtml = `<span class="pill pill-rose">Female (女性)</span>`;
+      }
+
+      const floorText = item.category === 'STAY'
+        ? escapeHtml(FLOOR_LABELS[item.floor] || item.floor)
+        : `<span style="color: var(--text-muted);">${escapeHtml(FLOOR_LABELS[item.floor] || item.floor)}</span>`;
+
+      const courseCellHtml = item.category === 'SAUNA_SHOWER'
+        ? `<span class="pill pill-amber">${escapeHtml(item.courseBadge)}</span> <span style="color: var(--text-muted); font-size: 12px; margin-left: 6px;">${escapeHtml(item.planRaw || '')}</span>`
+        : `<span style="color: var(--text-muted); font-size: 12px;">${escapeHtml(item.planRaw || '-')}</span>`;
+
+      return `
+        <tr>
+          <td style="color: var(--text-muted); font-size: 12px;">${item.rowNum}</td>
+          <td>${categoryBadge}</td>
+          <td style="font-weight: 700; color: var(--indigo);">${floorText}</td>
+          <td style="font-family: ui-monospace, monospace; font-weight: 600;">${escapeHtml(item.unit)}</td>
+          <td style="font-weight: 600;">${escapeHtml(item.guestName || '-')}</td>
+          <td>${genderHtml}</td>
+          <td>${courseCellHtml}</td>
+          <td style="color: var(--text-muted); font-size: 12px;">${escapeHtml(item.categoryRaw || '-')}</td>
+        </tr>
+      `;
+    }).join('');
+  } catch (err) {
+    console.error(err);
+    showStatus(`Display error: ${err.message}`, true);
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+</script>
+
+<script>
+(function(){
+  var nameSel=document.getElementById('nameColSelect');
+  if(nameSel&&nameSel.closest('.field')){nameSel.closest('.field').style.display='none';}
+
+  var anchorBtn=document.getElementById('openOutlookBtn');
+  if(!anchorBtn)return;
+  var b=document.createElement('button');
+  b.type='button';b.id='openClassicBtn';b.className='btn-classic';
+  b.textContent='Outlook Classicで開く (.eml 下書き)';
+  anchorBtn.parentNode.insertBefore(b,anchorBtn);
+  var note=document.createElement('div');
+  note.className='classic-note';
+  note.textContent='Outlook Classic: ダウンロードされた「日報_下書き.eml」をダブルクリックすると、宛先・件名・本文が入った状態で開きます。';
+  anchorBtn.parentNode.appendChild(note);
+  function b64(s){var u=new TextEncoder().encode(s),t='';u.forEach(function(c){t+=String.fromCharCode(c)});return btoa(t)}
+  b.addEventListener('click',function(){
+    updateOutlookPreview();
+    var to=emailToInput.value.trim().replace(/[;；]/g,','),cc=emailCcInput.value.trim().replace(/[;；]/g,',');
+    var h=['X-Unsent: 1'];
+    if(to)h.push('To: '+to);
+    if(cc)h.push('Cc: '+cc);
+    h.push('Subject: =?UTF-8?B?'+b64(renderedEmailSubject)+'?=','MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','');
+    var body=b64(renderedEmailBody.replace(/\r?\n/g,'\r\n')).replace(/.{1,76}/g,'$&\r\n').trim();
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([h.join('\r\n')+'\r\n'+body+'\r\n'],{type:'message/rfc822'}));
+    a.download='日報_下書き.eml';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    showStatus('下書きファイル「日報_下書き.eml」を保存しました。開くとOutlook Classicで編集・送信できます。',false);
+  });
+})();
+</script>
+<script>
+(function(){
+  const $m = id => document.getElementById(id);
+  const KEY = 'hotel_counter_manual_v1';
+  const SAVED = ['mRooms', 'mRoomsM', 'mRoomsF', 'mName'];
+  (function(){ const d = new Date(); $m('mDate').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+  const dateSlash = v => {
+    const mt = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!mt) return blank;
+    const w = '日月火水木金土'[new Date(+mt[1], +mt[2] - 1, +mt[3]).getDay()];
+    return mt[1] + '/' + mt[2] + '/' + mt[3] + '　(' + w + ')';
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    SAVED.forEach(id => { if (saved[id]) $m(id).value = saved[id]; });
+  } catch (e) {}
+
+  const blank = '〇〇';
+  const num = v => {
+    const x = parseFloat(String(v == null ? '' : v).normalize('NFKC').replace(/[,，円]/g, ''));
+    return isNaN(x) ? null : x;
+  };
+  const pct = (a, b) => (b > 0 ? String(Math.round(a / b * 1000) / 10) : blank);
+  const cnt = v => { const x = num(v); return x === null ? blank : String(x); };
+  const yen = v => { const x = num(v); return x === null ? blank : Math.round(x).toLocaleString('ja-JP'); };
+  const diff = v => {
+    const raw = String(v || '').normalize('NFKC').trim();
+    if (raw === '') return '±０';
+    const x = num(raw);
+    if (x === null) return raw;
+    if (x === 0) return '±０';
+    return (x > 0 ? '+' : '') + x.toLocaleString('ja-JP');
+  };
+
+  window.buildManualTokens = function () {
+    const st = window.lastStats || { stayTotal: 0, stayMale: 0, stayFemale: 0 };
+    const rooms = num($m('mRooms').value) || 416;
+    const roomsM = num($m('mRoomsM').value) || 327;
+    const roomsF = num($m('mRoomsF').value) || 89;
+    const jisha = num($m('mJisha').value);
+    return {
+      '{ROOMS}': String(rooms),
+      '{ROOMS_M}': String(roomsM),
+      '{ROOMS_F}': String(roomsF),
+      '{OCC}': pct(st.stayTotal, rooms),
+      '{OCC_MALE}': pct(st.stayMale, roomsM),
+      '{OCC_FEMALE}': pct(st.stayFemale, roomsF),
+      '{JISHA}': cnt($m('mJisha').value),
+      '{JISHA_PCT}': jisha === null ? blank : pct(jisha, st.stayTotal),
+      '{NS}': cnt($m('mNS').value),
+      '{NS_PRE}': cnt($m('mNSPre').value),
+      '{ARPU}': yen($m('mArpu').value),
+      '{ARPU_STAY}': yen($m('mArpuStay').value),
+      '{DIFF_CASH}': diff($m('mCash').value),
+      '{DIFF_CREDIT}': diff($m('mCredit').value),
+      '{DIFF_EMONEY}': diff($m('mEmoney').value),
+      '{NAME}': $m('mName').value.trim(),
+      '{DATE_SLASH}': dateSlash($m('mDate').value),
+      '{SALES}': yen($m('mSales').value),
+      '{REMARKS}': $m('mRemarks').value.trim()
+    };
+  };
+
+  document.querySelectorAll('#manualSection input').forEach(inp => {
+    inp.addEventListener('input', () => {
+      try {
+        const o = {};
+        SAVED.forEach(id => { o[id] = $m(id).value; });
+        localStorage.setItem(KEY, JSON.stringify(o));
+      } catch (e) {}
+      Object.assign(latestReportTokens, window.buildManualTokens());
+      updateOutlookPreview();
+    });
+  });
+})();
+</script>
 </body>
 </html>

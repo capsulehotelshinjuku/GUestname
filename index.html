@@ -2127,5 +2127,148 @@ function escapeHtml(str) {
   });
 })();
 </script>
+
+  <!-- ===== Sales Report add-on: paste this whole block just above </body> ===== -->
+<style>
+#srSection .sr-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#srSection .sr-wrap{max-height:none}
+#srSection td,#srSection th{text-align:right;text-transform:none;white-space:nowrap}
+#srSection td:first-child,#srSection th:first-child{text-align:left}
+#srSection tr.total td{font-weight:800;background:var(--bg-subtle)}
+#srSection h3{font-size:14px;margin-top:18px;color:var(--indigo)}
+#srSection .sr-bad{color:var(--amber);font-size:12px;font-weight:700}
+@media print{
+body.sr-print{background:#fff;--text-main:#000;--text-muted:#333;--indigo:#000;--border:#999;--bg-subtle:#eee}
+body.sr-print .topbar,body.sr-print main>:not(#srSection),body.sr-print #srSection :is(.drop-zone,.sr-row){display:none!important}
+body.sr-print #srSection{background:#fff;border:0;box-shadow:none;padding:0}
+body.sr-print #srSection thead th{position:static;background:#eee}
+body.sr-print #srSection table{font-size:8px}body.sr-print #srSection :is(td,th){padding:3px;white-space:normal}}
+</style>
+<section id="srSection" class="card">
+  <h2 class="section-title">Sales Report / 売上レポート</h2>
+  <p class="section-sub">Drop the Sales Summary Report PDF to see daily and monthly figures. / 売上集計PDFを読み込むと日次・月次の数字を表示します。</p>
+  <div id="srDrop" class="drop-zone" style="margin-top:12px;padding:20px 16px">
+    <input type="file" id="srFile" accept=".pdf" class="file-overlay-input" aria-label="Choose sales report PDF">
+    <div class="drop-title">Drop PDF here or click to choose / PDFをドロップまたは選択</div>
+  </div>
+  <p id="srInfo" class="section-sub" role="status"></p>
+  <div id="srApp" class="hidden">
+    <div class="sr-row"><button type="button" data-set="main" class="btn-primary">Revenue &amp; deposit / 売上・デポジット</button><button type="button" data-set="pay" class="btn-primary">Payments / 支払方法</button><button type="button" data-set="all">All / すべて</button><button type="button" id="srCsv">CSV保存 / Download</button><button type="button" id="srPrint">印刷 / Print</button></div>
+    <div id="srChips" class="sr-row tabs"></div>
+    <div id="srOut"></div>
+  </div>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById('sr'+id);
+const section=$('Section');
+document.querySelector('main').appendChild(section);
+const jump=document.createElement('button');
+jump.type='button';jump.textContent='Sales Report / 売上 ▾';
+jump.onclick=()=>section.scrollIntoView({behavior:'smooth'});
+document.querySelector('.topbar .btn-group').prepend(jump);
+const COLS=["Stay R/N / 宿泊 室泊数","Stay revenue / 宿泊売上","Nap R/N / 仮眠 利用数","Nap revenue / 仮眠売上","Shower R/N / シャワー利用数","Shower revenue / シャワー売上","Total R/N / 合計数","Total revenue / 総売上","Deposit / デポジット","Point / ポイント","Cash / 現金","E-money / 電子マネー","Credit card / クレジット","QR payment / QR決済","City ledger / 売掛金","Unsettled / 未精算"];
+const NAMES={"Agoda":"Agoda / アゴダ","Booking.com":"Booking.com / ブッキングドットコム","Expedia":"Expedia / エクスペディア","Trip.com":"Trip.com / トリップドットコム","じゃらん":"Jalan / じゃらん","楽天トラベル":"Rakuten Travel / 楽天トラベル","WELBOX":"WELBOX / ウェルボックス","自社サイト":"Official website / 自社サイト","ウォークイン":"Walk-in / ウォークイン","電話":"Phone / 電話","HafH":"HafH / ハフ","TOTAL":"Total / 合計"};
+const SECTIONS={Daily:"Daily / 日次",Monthly:"Monthly / 月次",NS:"No-show / ノーショー"};
+const label=n=>NAMES[n]||n;
+// right edge of each number column, as a share of page width
+const EDGES=[154,211,256,313,358,415,460,516,565,598,634,671,708,744,785,822].map(x=>x/841.89);
+async function parsePdf(pdf){
+  const res={date:"",sections:{}};
+  let sec=null,last=null;
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p), W=page.getViewport({scale:1}).width;
+    const lines=[];
+    const items=(await page.getTextContent()).items.filter(i=>i.str.trim())
+      .sort((a,b)=>b.transform[5]-a.transform[5]||a.transform[4]-b.transform[4]);
+    for(const i of items){
+      const y=i.transform[5];
+      let l=lines[lines.length-1];
+      if(!l||Math.abs(l.y-y)>3) lines.push(l={y,items:[]});
+      l.items.push({s:i.str.trim(),x:i.transform[4]/W,end:(i.transform[4]+i.width)/W});
+    }
+    for(const l of lines){
+      l.items.sort((a,b)=>a.x-b.x);
+      const text=l.items.map(i=>i.s).join(" ");
+      const d=text.match(/Target\s*Date\s*:\s*(\d{4})\s*(\d+\/\d+)/);
+      if(d) res.date=d[1]+"/"+d[2];
+      if(/^(Daily|Monthly|NS)$/.test(text)){sec=text;res.sections[sec]=[];last=null;continue;}
+      if(!sec) continue;
+      const nums=[],names=[];
+      for(const i of l.items){
+        if(i.x>0.14 && /^\(?-?[\d,]+\)?$/.test(i.s)) nums.push(i);
+        else if(i.x>0.05 && i.x<0.14) names.push(i.s);
+      }
+      if(!nums.length) continue;
+      // a line with numbers but no name is a long value wrapped from the row above
+      const row=names.length?{name:names.join(" "),v:Array(16).fill(0)}:last;
+      if(!row) continue;
+      for(const n of nums){
+        const c=EDGES.findIndex(e=>n.end<=e+0.0085);
+        if(c>=0) row.v[c]=Number(n.s.replace(/[,)]/g,"").replace("(","-"));
+      }
+      if(names.length){res.sections[sec].push(row);last=row;}
+    }
+  }
+  return res;
+}
+ 
+function mismatches(rows){
+  const total=rows.find(r=>r.name==="TOTAL");
+  if(!total) return null;
+  return COLS.filter((_,c)=>rows.reduce((s,r)=>r===total?s:s+r.v[c],0)!==total.v[c]);
+}
+const fmt=n=>n<0?"("+(-n).toLocaleString("en-US")+")":n.toLocaleString("en-US");
+const esc=s=>s.replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const SETS={main:[6,7,8],pay:[9,10,11,12,13,14,15],all:COLS.map((_,i)=>i)};
+let data=null,picked=new Set(SETS.main);
+const shown=()=>COLS.map((_,i)=>i).filter(i=>picked.has(i));
+function draw(){
+  const cols=shown();
+  $('Chips').innerHTML=COLS.map((n,i)=>`<button type="button" class="tab-btn ${picked.has(i)?'active':''}" aria-pressed="${picked.has(i)}" data-col="${i}">${n}</button>`).join('');
+  $('Out').innerHTML=Object.entries(data.sections).map(([name,rows])=>{
+    const bad=mismatches(rows);
+    const warn=!bad||bad.length?`<p class="sr-bad">Totals don't match, check the PDF / 合計が一致しません。PDFを確認してください ${bad?bad.join(', '):''}</p>`:'';
+    return `<h3>${SECTIONS[name]}</h3>${warn}<div class="table-wrap sr-wrap"><table><thead><tr><th>Source / 予約経路</th>${cols.map(c=>`<th>${COLS[c]}</th>`).join('')}</tr></thead><tbody>`+
+      rows.map(r=>`<tr class="${r.name==='TOTAL'?'total':''}"><td>${esc(label(r.name))}</td>${cols.map(c=>`<td>${fmt(r.v[c])}</td>`).join('')}</tr>`).join('')+'</tbody></table></div>';
+  }).join('');
+}
+$('Chips').onclick=e=>{const b=e.target.closest('[data-col]');if(!b)return;const i=+b.dataset.col;picked.has(i)?picked.delete(i):picked.add(i);draw();};
+section.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{picked=new Set(SETS[b.dataset.set]);draw();});
+$('Print').onclick=()=>{document.body.classList.add('sr-print');window.print();};
+window.addEventListener('afterprint',()=>document.body.classList.remove('sr-print'));
+$('Csv').onclick=()=>{
+  const cols=shown(),out=[['Section / 区分','Source / 予約経路',...cols.map(c=>COLS[c])]];
+  for(const[s,rows]of Object.entries(data.sections))rows.forEach(r=>out.push([SECTIONS[s],label(r.name),...cols.map(c=>r.v[c])]));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+out.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='sales_'+data.date.replace(/\//g,'-')+'.csv';a.click();
+};
+async function load(file){
+  if(!file)return;
+  $('App').classList.add('hidden');$('Info').textContent='Reading… / 読み込み中…';
+  try{
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false,cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',cMapPacked:true}).promise;
+    data=await parsePdf(pdf);
+    if(!Object.values(data.sections).some(r=>r.length))throw new Error('No report tables found / 集計表が見つかりません');
+    $('Info').textContent='Target date / 対象日: '+data.date+' ('+file.name+')';
+    $('App').classList.remove('hidden');draw();
+  }catch(e){$('Info').textContent="Couldn't read this file / 読み込めません: "+e.message;}
+}
+$('File').onchange=e=>{load(e.target.files[0]);e.target.value='';};
+// a PDF dropped anywhere goes here; Excel/CSV drops still go to the counter
+window.addEventListener('drop',e=>{
+  const f=e.dataTransfer&&e.dataTransfer.files[0];
+  if(!f||!/\.pdf$/i.test(f.name))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  document.getElementById('dropZone').classList.remove('dragover');
+  load(f);section.scrollIntoView({behavior:'smooth'});
+},true);
+})();
+</script>
+<!-- ===== end of Sales Report add-on ===== -->
+ 
 </body>
 </html>
